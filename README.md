@@ -1,3 +1,52 @@
-# Projektni zadatak: SVT i KVT
+# Projektni zadatak: SVT i KVT — SitApp
 
-Student: SR XX/YYYY
+Student: SR 56/2023
+
+## Structure
+
+| Folder | Role |
+|--------|------|
+| `backend/` | Main Spring Boot API (port 8080) |
+| `frontend/` | Angular 19 SPA (port 4200) |
+| `media-service/` | Voice-message microservice (port 8081, grade 10) |
+
+## Tech stack
+
+- **Backend:** Spring Boot 4.0.7, Java 21, Spring Security (JWT later), Spring Data JPA / Hibernate, MySQL
+- **Frontend:** Angular 19 (standalone components), TypeScript
+- **Media service:** Spring Boot 4.0.7 (skeleton for now)
+- **Database:** MySQL 8 via Hibernate `ddl-auto=update` (no Flyway/Liquibase)
+
+## Prerequisites (when you need them)
+
+Already on this machine: JDK 25 (compiles to Java 21), Maven 3.9, Node 22, npm, Angular CLI 19, MySQL Workbench 8.0 CE.
+
+Still needed before running the backend against a database:
+
+1. **MySQL Server 8** running locally (Workbench alone is only a client — if the server is not installed, install [MySQL Community Server 8](https://dev.mysql.com/downloads/mysql/)).
+2. In Workbench, note your `root` password and put it in `backend/src/main/resources/application.properties` (`spring.datasource.password=`).
+3. Schema `sitapp` is created automatically via `createDatabaseIfNotExist=true` on first backend start.
+
+You do **not** need MySQL for compiling the backend or for running only the Angular frontend / media-service health endpoint.
+
+## Run (after MySQL is configured)
+
+```bash
+# backend
+cd backend
+./mvnw spring-boot:run
+
+# media-service
+cd media-service
+./mvnw spring-boot:run
+
+# frontend
+cd frontend
+npm start
+```
+
+Health checks:
+
+- http://localhost:8080/api/health
+- http://localhost:8081/api/health
+- http://localhost:4200
