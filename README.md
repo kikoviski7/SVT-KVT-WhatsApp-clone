@@ -51,3 +51,14 @@ Health checks:
 - http://localhost:8080/api/health
 - http://localhost:8081/api/health
 - http://localhost:4200
+
+## Local demo users (seeded on first backend start)
+
+| Username | Password | Role |
+|----------|----------|------|
+| admin | admin123 | SYSTEM_ADMIN |
+| ana | password123 | USER |
+| marko | password123 | USER |
+| iva | password123 | USER |
+
+Until JWT login exists, the UI uses a temporary "current user" picker and sends `X-User-Id`.

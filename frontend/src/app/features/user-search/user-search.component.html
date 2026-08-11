@@ -1,0 +1,50 @@
+<section class="page">
+  <header class="page__header">
+    <h1>Find people</h1>
+    <p>Search by username, name, surname, or phone. Click a result to open a direct chat.</p>
+  </header>
+
+  <label class="field">
+    <span>Current user (temporary until login)</span>
+    <div class="field__row">
+      <select [(ngModel)]="selectedUserId" (ngModelChange)="onSelectCurrentUser()">
+        <option [ngValue]="null">Select user…</option>
+        @for (user of seedUsers(); track user.id) {
+          <option [ngValue]="user.id">{{ user.username }} — {{ user.firstName }} {{ user.lastName }}</option>
+        }
+      </select>
+    </div>
+  </label>
+
+  <label class="field">
+    <span>Search</span>
+    <div class="field__row">
+      <input
+        type="search"
+        [(ngModel)]="query"
+        (keyup.enter)="search()"
+        placeholder="e.g. ana, Marko, 061…"
+      />
+      <button type="button" (click)="search()" [disabled]="loading()">Search</button>
+    </div>
+  </label>
+
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  }
+
+  <ul class="results">
+    @for (user of results(); track user.id) {
+      <li>
+        <button type="button" class="result" (click)="openConversation(user)">
+          <strong>{{ user.firstName }} {{ user.lastName }}</strong>
+          <span>{{ user.username }} · {{ user.phone }}</span>
+        </button>
+      </li>
+    } @empty {
+      @if (!loading()) {
+        <li class="empty">No results yet.</li>
+      }
+    }
+  </ul>
+</section>

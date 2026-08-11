@@ -1,0 +1,81 @@
+.page {
+  max-width: 40rem;
+}
+
+.page__header h1 {
+  margin: 0 0 0.35rem;
+  font-size: 1.75rem;
+}
+
+.page__header p {
+  margin: 0 0 1.5rem;
+  color: #444;
+}
+
+.field {
+  display: grid;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+}
+
+.field__row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+input,
+select,
+button {
+  font: inherit;
+  padding: 0.55rem 0.7rem;
+}
+
+input,
+select {
+  flex: 1;
+  border: 1px solid #bbb;
+  background: #fff;
+}
+
+button {
+  border: 1px solid #222;
+  background: #222;
+  color: #fff;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.error {
+  color: #8b1e1e;
+}
+
+.results {
+  list-style: none;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.result {
+  width: 100%;
+  text-align: left;
+  background: #f4f4f4;
+  border: 1px solid #ddd;
+  color: inherit;
+  display: grid;
+  gap: 0.15rem;
+}
+
+.result span {
+  color: #555;
+  font-size: 0.95rem;
+}
+
+.empty {
+  color: #666;
+}
