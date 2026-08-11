@@ -1,0 +1,4 @@
+# Copy this file to application-local.properties and set your MySQL root password.
+# application-local.properties is gitignored.
+
+spring.datasource.password=YOUR_MYSQL_ROOT_PASSWORD

@@ -24,8 +24,9 @@ Already on this machine: JDK 25 (compiles to Java 21), Maven 3.9, Node 22, npm, 
 Still needed before running the backend against a database:
 
 1. **MySQL Server 8** running locally (Workbench alone is only a client — if the server is not installed, install [MySQL Community Server 8](https://dev.mysql.com/downloads/mysql/)).
-2. In Workbench, note your `root` password and put it in `backend/src/main/resources/application.properties` (`spring.datasource.password=`).
-3. Schema `sitapp` is created automatically via `createDatabaseIfNotExist=true` on first backend start.
+2. Copy `backend/src/main/resources/application-local.properties.example` to `application-local.properties` and set `spring.datasource.password` to your MySQL `root` password (file is gitignored; loaded via `spring.config.import=optional:...`).
+3. Schema `sitapp` is created automatically via `createDatabaseIfNotExist=true` on first backend start (Hibernate `ddl-auto=update` creates/updates tables).
+4. MySQL CLI: `C:\Program Files\MySQL\MySQL Server 8.0\bin` is on your User PATH — open a **new** terminal and run `mysql --version`.
 
 You do **not** need MySQL for compiling the backend or for running only the Angular frontend / media-service health endpoint.
 

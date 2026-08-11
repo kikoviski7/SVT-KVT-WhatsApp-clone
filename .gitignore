@@ -51,6 +51,7 @@ voice-storage/
 *.env
 .env.*
 !.env.example
+**/application-local.properties
 
 # OS
 Desktop.ini
