@@ -1,6 +1,9 @@
 <section class="wa">
   <header class="wa__top">
-    <div class="wa__brand">SitApp</div>
+    <div class="wa__brand-row">
+      <a class="wa__back" routerLink="/" aria-label="Back">‹</a>
+      <div class="wa__brand">New chat</div>
+    </div>
     <label class="wa__who">
       <span>You</span>
       <select [(ngModel)]="selectedUserId" (ngModelChange)="onSelectCurrentUser()">

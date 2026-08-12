@@ -1,6 +1,6 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 import { UserSummary } from '../../core/models';
@@ -10,7 +10,7 @@ import { UserApiService } from '../../core/user-api.service';
 
 @Component({
   selector: 'app-user-search',
-  imports: [FormsModule],
+  imports: [FormsModule, RouterLink],
   templateUrl: './user-search.component.html',
   styleUrl: './user-search.component.scss'
 })

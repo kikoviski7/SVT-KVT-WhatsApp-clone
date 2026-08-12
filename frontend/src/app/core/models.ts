@@ -16,6 +16,7 @@ export interface Conversation {
   lastMessageAt: string | null;
   otherParticipant: UserSummary | null;
   unreadCount: number;
+  lastMessagePreview: string | null;
 }
 
 export interface ChatMessage {

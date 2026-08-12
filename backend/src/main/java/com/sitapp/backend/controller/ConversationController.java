@@ -1,5 +1,7 @@
 package com.sitapp.backend.controller;
 
+import java.util.List;
+
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -25,6 +27,12 @@ public class ConversationController {
 			CurrentUserResolver currentUserResolver) {
 		this.conversationService = conversationService;
 		this.currentUserResolver = currentUserResolver;
+	}
+
+	@GetMapping
+	public List<ConversationDto> listConversations(HttpServletRequest request) {
+		User currentUser = currentUserResolver.requireCurrentUser(request);
+		return conversationService.listConversations(currentUser);
 	}
 
 	@PostMapping("/direct/{otherUserId}")

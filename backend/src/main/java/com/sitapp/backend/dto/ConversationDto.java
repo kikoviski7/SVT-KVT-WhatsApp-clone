@@ -9,5 +9,6 @@ public record ConversationDto(
 		ConversationType type,
 		Instant lastMessageAt,
 		UserSummaryDto otherParticipant,
-		int unreadCount) {
+		int unreadCount,
+		String lastMessagePreview) {
 }

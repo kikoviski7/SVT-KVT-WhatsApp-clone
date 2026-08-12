@@ -1,5 +1,9 @@
 package com.sitapp.backend.service;
 
+import java.time.Instant;
+import java.util.Comparator;
+import java.util.List;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -9,25 +13,41 @@ import com.sitapp.backend.dto.ConversationDto;
 import com.sitapp.backend.dto.UserMapper;
 import com.sitapp.backend.model.entity.Conversation;
 import com.sitapp.backend.model.entity.ConversationParticipant;
+import com.sitapp.backend.model.entity.Message;
 import com.sitapp.backend.model.entity.User;
 import com.sitapp.backend.model.enums.ConversationType;
 import com.sitapp.backend.repository.ConversationParticipantRepository;
 import com.sitapp.backend.repository.ConversationRepository;
+import com.sitapp.backend.repository.MessageRepository;
 
 @Service
 public class ConversationService {
 
 	private final ConversationRepository conversationRepository;
 	private final ConversationParticipantRepository participantRepository;
+	private final MessageRepository messageRepository;
 	private final UserService userService;
 
 	public ConversationService(
 			ConversationRepository conversationRepository,
 			ConversationParticipantRepository participantRepository,
+			MessageRepository messageRepository,
 			UserService userService) {
 		this.conversationRepository = conversationRepository;
 		this.participantRepository = participantRepository;
+		this.messageRepository = messageRepository;
 		this.userService = userService;
+	}
+
+	@Transactional(readOnly = true)
+	public List<ConversationDto> listConversations(User currentUser) {
+		return participantRepository.findByUserIdOrderByConversationLastMessageAtDesc(currentUser.getId()).stream()
+				.sorted(Comparator
+						.comparing((ConversationParticipant p) -> p.getConversation().getLastMessageAt(),
+								Comparator.nullsLast(Comparator.reverseOrder()))
+						.thenComparing(p -> p.getConversation().getId(), Comparator.reverseOrder()))
+				.map(participant -> toDto(participant.getConversation(), currentUser, participant))
+				.toList();
 	}
 
 	@Transactional
@@ -45,15 +65,23 @@ public class ConversationService {
 		return toDto(conversation, currentUser);
 	}
 
-	@Transactional(readOnly = true)
+	@Transactional
 	public ConversationDto getConversationForUser(User currentUser, Long conversationId) {
 		Conversation conversation = conversationRepository.findById(conversationId)
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Conversation not found"));
 
-		participantRepository.findByConversationIdAndUserId(conversationId, currentUser.getId())
+		ConversationParticipant participant = participantRepository
+				.findByConversationIdAndUserId(conversationId, currentUser.getId())
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "Not a conversation participant"));
 
-		return toDto(conversation, currentUser);
+		markConversationRead(participant);
+		return toDto(conversation, currentUser, participant);
+	}
+
+	private void markConversationRead(ConversationParticipant participant) {
+		participant.setUnreadCount(0);
+		participant.setLastReadAt(Instant.now());
+		participantRepository.save(participant);
 	}
 
 	private Conversation createDirectConversation(User currentUser, User otherUser) {
@@ -78,10 +106,20 @@ public class ConversationService {
 		ConversationParticipant currentParticipant = participantRepository
 				.findByConversationIdAndUserId(conversation.getId(), currentUser.getId())
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "Not a conversation participant"));
+		return toDto(conversation, currentUser, currentParticipant);
+	}
 
+	private ConversationDto toDto(
+			Conversation conversation,
+			User currentUser,
+			ConversationParticipant currentParticipant) {
 		User other = participantRepository
 				.findByConversationIdAndUserIdNot(conversation.getId(), currentUser.getId())
 				.map(ConversationParticipant::getUser)
+				.orElse(null);
+
+		String preview = messageRepository.findFirstByConversationIdOrderBySentAtDesc(conversation.getId())
+				.map(Message::getContent)
 				.orElse(null);
 
 		return new ConversationDto(
@@ -89,6 +127,7 @@ public class ConversationService {
 				conversation.getType(),
 				conversation.getLastMessageAt(),
 				other == null ? null : UserMapper.toSummary(other),
-				currentParticipant.getUnreadCount());
+				currentParticipant.getUnreadCount(),
+				preview);
 	}
 }

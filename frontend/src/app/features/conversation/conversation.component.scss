@@ -112,27 +112,33 @@
 
 .chat__composer {
   display: flex;
-  gap: 0.5rem;
-  padding: 0.55rem 0.7rem 0.75rem;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.5rem 0.45rem;
   background: var(--wa-panel);
   border-top: 1px solid var(--wa-border);
 }
 
 .chat__composer input {
   flex: 1;
+  height: 34px;
   border: 0;
-  border-radius: 24px;
-  padding: 0.7rem 1rem;
+  border-radius: 18px;
+  padding: 0 0.85rem;
   background: #fff;
+  line-height: 34px;
 }
 
 .chat__composer button {
+  height: 34px;
   border: 0;
-  border-radius: 24px;
-  padding: 0.7rem 1.1rem;
+  border-radius: 18px;
+  padding: 0 0.85rem;
   background: var(--wa-teal);
   color: #fff;
   cursor: pointer;
+  line-height: 1;
+  flex-shrink: 0;
 }
 
 .chat__composer button:disabled {

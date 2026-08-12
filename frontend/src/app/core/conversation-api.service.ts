@@ -9,6 +9,10 @@ export class ConversationApiService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = `${environment.apiUrl}/conversations`;
 
+  list(): Observable<Conversation[]> {
+    return this.http.get<Conversation[]>(this.baseUrl);
+  }
+
   openOrGetDirect(otherUserId: number): Observable<Conversation> {
     return this.http.post<Conversation>(`${this.baseUrl}/direct/${otherUserId}`, {});
   }
