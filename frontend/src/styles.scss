@@ -1,4 +1,18 @@
-/* Global styles — design system will be defined in later UI steps */
+:root {
+  --wa-teal-dark: #075e54;
+  --wa-teal: #128c7e;
+  --wa-green: #25d366;
+  --wa-outgoing: #dcf8c6;
+  --wa-incoming: #ffffff;
+  --wa-chat-bg: #e5ddd5;
+  --wa-panel: #f0f2f5;
+  --wa-border: #d1d7db;
+  --wa-text: #111b21;
+  --wa-muted: #667781;
+  --wa-danger: #ea4335;
+  --font: "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
 *,
 *::before,
 *::after {
@@ -9,4 +23,15 @@ html,
 body {
   margin: 0;
   min-height: 100%;
+  height: 100%;
+  font-family: var(--font);
+  color: var(--wa-text);
+  background: #0b141a;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
 }

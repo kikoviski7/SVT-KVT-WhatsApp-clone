@@ -1,22 +1,12 @@
 :host {
   display: block;
-  min-height: 100vh;
+  height: 100vh;
 }
 
-.shell {
-  margin: 0;
-  padding: 1.25rem 2rem 2rem;
-  font-family: Georgia, "Times New Roman", serif;
-}
-
-.brand {
-  margin-bottom: 1.5rem;
-}
-
-.brand a {
-  color: inherit;
-  text-decoration: none;
-  font-size: 1.35rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
+.app {
+  height: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  background: var(--wa-panel);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
 }

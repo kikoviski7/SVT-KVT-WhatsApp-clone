@@ -32,15 +32,11 @@ export class UserSearchComponent implements OnInit {
   ngOnInit(): void {
     this.http.get<UserSummary[]>(`${environment.apiUrl}/dev/approved-users`).subscribe({
       next: (users) => this.seedUsers.set(users),
-      error: () => this.error.set('Could not load users. Is the backend running?')
+      error: () => this.error.set('Backend is not running.')
     });
   }
 
   onSelectCurrentUser(): void {
-    if (this.selectedUserId == null) {
-      this.session.setCurrentUserId(null);
-      return;
-    }
     this.session.setCurrentUserId(this.selectedUserId);
     this.error.set(null);
     this.results.set([]);
@@ -48,13 +44,13 @@ export class UserSearchComponent implements OnInit {
 
   search(): void {
     if (this.session.currentUserId() == null) {
-      this.error.set('Select a current user first (temporary until login exists).');
+      this.error.set('Select who you are first.');
       return;
     }
 
     const q = this.query.trim();
     if (!q) {
-      this.error.set('Enter a search query.');
+      this.error.set('Type a name, username, or phone.');
       return;
     }
 
@@ -67,19 +63,21 @@ export class UserSearchComponent implements OnInit {
       },
       error: (err) => {
         this.loading.set(false);
-        this.error.set(err?.error?.message || err?.message || 'Search failed.');
+        this.error.set(err?.error?.detail || err?.error?.message || 'Search failed.');
       }
     });
   }
 
   openConversation(user: UserSummary): void {
     this.conversationApi.openOrGetDirect(user.id).subscribe({
-      next: (conversation) => {
-        void this.router.navigate(['/conversations', conversation.id]);
-      },
+      next: (conversation) => void this.router.navigate(['/conversations', conversation.id]),
       error: (err) => {
-        this.error.set(err?.error?.message || err?.message || 'Could not open conversation.');
+        this.error.set(err?.error?.detail || err?.error?.message || 'Could not open chat.');
       }
     });
+  }
+
+  initials(user: UserSummary): string {
+    return `${user.firstName.charAt(0)}${user.lastName.charAt(0)}`.toUpperCase();
   }
 }

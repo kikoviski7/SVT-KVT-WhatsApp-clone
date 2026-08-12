@@ -17,3 +17,15 @@ export interface Conversation {
   otherParticipant: UserSummary | null;
   unreadCount: number;
 }
+
+export interface ChatMessage {
+  id: number;
+  conversationId: number;
+  senderId: number | null;
+  senderUsername: string | null;
+  senderFirstName: string | null;
+  senderLastName: string | null;
+  type: 'TEXT' | 'VOICE' | 'SYSTEM';
+  content: string | null;
+  sentAt: string;
+}

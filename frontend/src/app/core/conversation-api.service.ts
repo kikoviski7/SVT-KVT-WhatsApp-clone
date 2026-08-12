@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { Conversation } from './models';
+import { ChatMessage, Conversation } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class ConversationApiService {
@@ -15,5 +15,13 @@ export class ConversationApiService {
 
   getById(conversationId: number): Observable<Conversation> {
     return this.http.get<Conversation>(`${this.baseUrl}/${conversationId}`);
+  }
+
+  listMessages(conversationId: number): Observable<ChatMessage[]> {
+    return this.http.get<ChatMessage[]>(`${this.baseUrl}/${conversationId}/messages`);
+  }
+
+  sendMessage(conversationId: number, content: string): Observable<ChatMessage> {
+    return this.http.post<ChatMessage>(`${this.baseUrl}/${conversationId}/messages`, { content });
   }
 }

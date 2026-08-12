@@ -11,6 +11,8 @@ public interface ConversationParticipantRepository extends JpaRepository<Convers
 
 	List<ConversationParticipant> findByUserIdOrderByConversationLastMessageAtDesc(Long userId);
 
+	List<ConversationParticipant> findByConversationId(Long conversationId);
+
 	Optional<ConversationParticipant> findByConversationIdAndUserId(Long conversationId, Long userId);
 
 	Optional<ConversationParticipant> findByConversationIdAndUserIdNot(Long conversationId, Long userId);

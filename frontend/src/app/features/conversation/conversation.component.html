@@ -1,20 +1,38 @@
-<section class="page">
-  <p><a routerLink="/">← Back to search</a></p>
+<section class="chat">
+  <header class="chat__top">
+    <a class="chat__back" routerLink="/" aria-label="Back">‹</a>
+    <span class="chat__avatar">{{ initials() }}</span>
+    <div class="chat__title">
+      <strong>{{ title() }}</strong>
+      @if (conversation()?.otherParticipant; as other) {
+        <small>{{ other.about || 'Hey there! I am using SitApp.' }}</small>
+      }
+    </div>
+  </header>
 
   @if (error()) {
-    <p class="error">{{ error() }}</p>
+    <p class="chat__error">{{ error() }}</p>
   }
 
-  @if (conversation(); as c) {
-    <header>
-      <h1>
-        @if (c.otherParticipant; as other) {
-          {{ other.firstName }} {{ other.lastName }}
-        } @else {
-          Conversation #{{ c.id }}
-        }
-      </h1>
-      <p>Direct chat opened. Messaging UI arrives in the next step.</p>
-    </header>
-  }
+  <div class="chat__thread" #scrollArea>
+    @for (message of messages(); track message.id) {
+      <div class="bubble" [class.bubble--mine]="isMine(message)">
+        <p>{{ message.content }}</p>
+        <time>{{ formatTime(message.sentAt) }}</time>
+      </div>
+    } @empty {
+      <p class="chat__empty">No messages yet. Say hi.</p>
+    }
+  </div>
+
+  <form class="chat__composer" (ngSubmit)="send()">
+    <input
+      type="text"
+      [(ngModel)]="draft"
+      name="draft"
+      placeholder="Type a message"
+      autocomplete="off"
+    />
+    <button type="submit" [disabled]="sending() || !draft.trim()">Send</button>
+  </form>
 </section>

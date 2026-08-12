@@ -1,49 +1,45 @@
-<section class="page">
-  <header class="page__header">
-    <h1>Find people</h1>
-    <p>Search by username, name, surname, or phone. Click a result to open a direct chat.</p>
-  </header>
-
-  <label class="field">
-    <span>Current user (temporary until login)</span>
-    <div class="field__row">
+<section class="wa">
+  <header class="wa__top">
+    <div class="wa__brand">SitApp</div>
+    <label class="wa__who">
+      <span>You</span>
       <select [(ngModel)]="selectedUserId" (ngModelChange)="onSelectCurrentUser()">
-        <option [ngValue]="null">Select user…</option>
+        <option [ngValue]="null">Select…</option>
         @for (user of seedUsers(); track user.id) {
-          <option [ngValue]="user.id">{{ user.username }} — {{ user.firstName }} {{ user.lastName }}</option>
+          <option [ngValue]="user.id">{{ user.firstName }} {{ user.lastName }}</option>
         }
       </select>
-    </div>
-  </label>
+    </label>
+  </header>
 
-  <label class="field">
-    <span>Search</span>
-    <div class="field__row">
-      <input
-        type="search"
-        [(ngModel)]="query"
-        (keyup.enter)="search()"
-        placeholder="e.g. ana, Marko, 061…"
-      />
-      <button type="button" (click)="search()" [disabled]="loading()">Search</button>
-    </div>
-  </label>
+  <div class="wa__search">
+    <input
+      type="search"
+      [(ngModel)]="query"
+      (keyup.enter)="search()"
+      placeholder="Search name or phone"
+    />
+    <button type="button" (click)="search()" [disabled]="loading()">Search</button>
+  </div>
 
   @if (error()) {
-    <p class="error">{{ error() }}</p>
+    <p class="wa__error">{{ error() }}</p>
   }
 
-  <ul class="results">
+  <ul class="wa__list">
     @for (user of results(); track user.id) {
       <li>
-        <button type="button" class="result" (click)="openConversation(user)">
-          <strong>{{ user.firstName }} {{ user.lastName }}</strong>
-          <span>{{ user.username }} · {{ user.phone }}</span>
+        <button type="button" class="wa__row" (click)="openConversation(user)">
+          <span class="wa__avatar">{{ initials(user) }}</span>
+          <span class="wa__meta">
+            <strong>{{ user.firstName }} {{ user.lastName }}</strong>
+            <small>{{ user.username }} · {{ user.phone }}</small>
+          </span>
         </button>
       </li>
     } @empty {
       @if (!loading()) {
-        <li class="empty">No results yet.</li>
+        <li class="wa__empty">Search to start a chat</li>
       }
     }
   </ul>
