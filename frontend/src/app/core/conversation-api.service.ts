@@ -2,12 +2,13 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { ChatMessage, Conversation } from './models';
+import { ChatMessage, Conversation, StarredMessageItem } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class ConversationApiService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = `${environment.apiUrl}/conversations`;
+  private readonly starredUrl = `${environment.apiUrl}/starred-messages`;
 
   list(filters?: { activeFrom?: string | null; activeTo?: string | null }): Observable<Conversation[]> {
     let params = new HttpParams();
@@ -70,5 +71,22 @@ export class ConversationApiService {
     return this.http.delete<ChatMessage>(
       `${this.baseUrl}/${conversationId}/messages/${messageId}/reactions`
     );
+  }
+
+  starMessage(conversationId: number, messageId: number): Observable<ChatMessage> {
+    return this.http.put<ChatMessage>(
+      `${this.baseUrl}/${conversationId}/messages/${messageId}/star`,
+      {}
+    );
+  }
+
+  unstarMessage(conversationId: number, messageId: number): Observable<ChatMessage> {
+    return this.http.delete<ChatMessage>(
+      `${this.baseUrl}/${conversationId}/messages/${messageId}/star`
+    );
+  }
+
+  listStarredMessages(): Observable<StarredMessageItem[]> {
+    return this.http.get<StarredMessageItem[]>(this.starredUrl);
   }
 }

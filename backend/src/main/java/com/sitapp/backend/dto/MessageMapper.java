@@ -13,7 +13,8 @@ public final class MessageMapper {
 	public static MessageDto toDto(
 			Message message,
 			DeliveryStatus deliveryStatus,
-			List<ReactionCountDto> reactions) {
+			List<ReactionCountDto> reactions,
+			boolean starred) {
 		Message replyTo = message.getReplyTo();
 		Message forwardedFrom = message.getForwardedFrom();
 		return new MessageDto(
@@ -34,6 +35,7 @@ public final class MessageMapper {
 						: replyTo.getSender().getFirstName(),
 				forwardedFrom != null,
 				forwardedFrom == null ? null : forwardedFrom.getId(),
-				reactions == null ? List.of() : reactions);
+				reactions == null ? List.of() : reactions,
+				starred);
 	}
 }

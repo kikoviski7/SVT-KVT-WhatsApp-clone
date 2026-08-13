@@ -4,10 +4,12 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -20,11 +22,13 @@ import com.sitapp.backend.dto.MessageMapper;
 import com.sitapp.backend.dto.ReactToMessageRequest;
 import com.sitapp.backend.dto.ReactionCountDto;
 import com.sitapp.backend.dto.SendMessageRequest;
+import com.sitapp.backend.dto.StarredMessageDto;
 import com.sitapp.backend.model.entity.Conversation;
 import com.sitapp.backend.model.entity.ConversationParticipant;
 import com.sitapp.backend.model.entity.Message;
 import com.sitapp.backend.model.entity.MessageDelivery;
 import com.sitapp.backend.model.entity.MessageReaction;
+import com.sitapp.backend.model.entity.StarredMessage;
 import com.sitapp.backend.model.entity.User;
 import com.sitapp.backend.model.enums.DeliveryStatus;
 import com.sitapp.backend.model.enums.MessageType;
@@ -33,6 +37,7 @@ import com.sitapp.backend.repository.ConversationRepository;
 import com.sitapp.backend.repository.MessageDeliveryRepository;
 import com.sitapp.backend.repository.MessageReactionRepository;
 import com.sitapp.backend.repository.MessageRepository;
+import com.sitapp.backend.repository.StarredMessageRepository;
 
 @Service
 public class MessageService {
@@ -44,18 +49,21 @@ public class MessageService {
 	private final ConversationParticipantRepository participantRepository;
 	private final MessageDeliveryRepository messageDeliveryRepository;
 	private final MessageReactionRepository messageReactionRepository;
+	private final StarredMessageRepository starredMessageRepository;
 
 	public MessageService(
 			MessageRepository messageRepository,
 			ConversationRepository conversationRepository,
 			ConversationParticipantRepository participantRepository,
 			MessageDeliveryRepository messageDeliveryRepository,
-			MessageReactionRepository messageReactionRepository) {
+			MessageReactionRepository messageReactionRepository,
+			StarredMessageRepository starredMessageRepository) {
 		this.messageRepository = messageRepository;
 		this.conversationRepository = conversationRepository;
 		this.participantRepository = participantRepository;
 		this.messageDeliveryRepository = messageDeliveryRepository;
 		this.messageReactionRepository = messageReactionRepository;
+		this.starredMessageRepository = starredMessageRepository;
 	}
 
 	@Transactional
@@ -67,6 +75,23 @@ public class MessageService {
 		String trimmed = query == null ? "" : query.trim();
 		List<Message> messages = messageRepository.findByConversationIdFiltered(conversationId, trimmed);
 		return toDtos(messages, currentUser.getId());
+	}
+
+	@Transactional(readOnly = true)
+	public List<StarredMessageDto> listStarredMessages(User currentUser) {
+		List<StarredMessage> starred = starredMessageRepository.findDetailedByUserId(currentUser.getId());
+		List<Message> messages = starred.stream().map(StarredMessage::getMessage).toList();
+		Map<Long, MessageDto> dtoById = toDtos(messages, currentUser.getId()).stream()
+				.collect(Collectors.toMap(MessageDto::id, dto -> dto, (a, b) -> a, LinkedHashMap::new));
+
+		List<StarredMessageDto> result = new ArrayList<>();
+		for (StarredMessage item : starred) {
+			MessageDto dto = dtoById.get(item.getMessage().getId());
+			if (dto != null) {
+				result.add(new StarredMessageDto(item.getId(), item.getStarredAt(), dto));
+			}
+		}
+		return result;
 	}
 
 	@Transactional
@@ -87,7 +112,7 @@ public class MessageService {
 
 		message = messageRepository.save(message);
 		notifyParticipants(conversation, message, currentUser.getId());
-		return MessageMapper.toDto(message, DeliveryStatus.SENT, List.of());
+		return MessageMapper.toDto(message, DeliveryStatus.SENT, List.of(), false);
 	}
 
 	@Transactional
@@ -112,7 +137,35 @@ public class MessageService {
 		forwarded = messageRepository.save(forwarded);
 
 		notifyParticipants(target, forwarded, currentUser.getId());
-		return MessageMapper.toDto(forwarded, DeliveryStatus.SENT, List.of());
+		return MessageMapper.toDto(forwarded, DeliveryStatus.SENT, List.of(), false);
+	}
+
+	@Transactional
+	public MessageDto starMessage(User currentUser, Long conversationId, Long messageId) {
+		requireParticipant(conversationId, currentUser.getId());
+		Message message = requireMessageInConversation(messageId, conversationId);
+
+		if (!starredMessageRepository.existsByUserIdAndMessageId(currentUser.getId(), messageId)) {
+			StarredMessage starred = new StarredMessage();
+			starred.setUser(currentUser);
+			starred.setMessage(message);
+			starredMessageRepository.save(starred);
+		}
+
+		return toDtos(List.of(message), currentUser.getId()).getFirst();
+	}
+
+	@Transactional
+	public MessageDto unstarMessage(User currentUser, Long conversationId, Long messageId) {
+		requireParticipant(conversationId, currentUser.getId());
+		requireMessageInConversation(messageId, conversationId);
+
+		starredMessageRepository.findByUserIdAndMessageId(currentUser.getId(), messageId)
+				.ifPresent(starredMessageRepository::delete);
+
+		Message message = messageRepository.findById(messageId)
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Message not found"));
+		return toDtos(List.of(message), currentUser.getId()).getFirst();
 	}
 
 	@Transactional
@@ -178,6 +231,7 @@ public class MessageService {
 	private List<MessageDto> toDtos(List<Message> messages, Long currentUserId) {
 		Map<Long, DeliveryStatus> statusByMessageId = resolveDeliveryStatuses(messages);
 		Map<Long, List<ReactionCountDto>> reactionsByMessageId = resolveReactions(messages, currentUserId);
+		Set<Long> starredIds = resolveStarredIds(messages, currentUserId);
 
 		return messages.stream()
 				.map(message -> {
@@ -188,9 +242,20 @@ public class MessageService {
 					return MessageMapper.toDto(
 							message,
 							status,
-							reactionsByMessageId.getOrDefault(message.getId(), List.of()));
+							reactionsByMessageId.getOrDefault(message.getId(), List.of()),
+							starredIds.contains(message.getId()));
 				})
 				.toList();
+	}
+
+	private Set<Long> resolveStarredIds(List<Message> messages, Long currentUserId) {
+		List<Long> messageIds = messages.stream().map(Message::getId).toList();
+		if (messageIds.isEmpty()) {
+			return Set.of();
+		}
+		return starredMessageRepository.findByUserIdAndMessageIdIn(currentUserId, messageIds).stream()
+				.map(starred -> starred.getMessage().getId())
+				.collect(Collectors.toCollection(HashSet::new));
 	}
 
 	private Map<Long, List<ReactionCountDto>> resolveReactions(List<Message> messages, Long currentUserId) {

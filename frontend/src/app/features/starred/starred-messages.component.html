@@ -1,0 +1,32 @@
+<section class="starred">
+  <header class="starred__top">
+    <a routerLink="/" class="starred__back">← Chats</a>
+    <h1>Starred messages</h1>
+  </header>
+
+  @if (error()) {
+    <p class="starred__error">{{ error() }}</p>
+  }
+
+  <ul class="starred__list">
+    @for (item of items(); track item.id) {
+      <li>
+        <div class="starred__row">
+          <button type="button" class="starred__open" (click)="openConversation(item)">
+            <div class="starred__meta">
+              <strong>{{ item.message.senderFirstName || 'System' }} {{ item.message.senderLastName || '' }}</strong>
+              <time>{{ formatTime(item.starredAt) }}</time>
+            </div>
+            <p>{{ item.message.content }}</p>
+            <span class="starred__goto">Open chat</span>
+          </button>
+          <button type="button" class="starred__unstar" (click)="unstar(item, $event)">Unstar</button>
+        </div>
+      </li>
+    } @empty {
+      @if (!loading()) {
+        <li class="starred__empty">No starred messages yet</li>
+      }
+    }
+  </ul>
+</section>

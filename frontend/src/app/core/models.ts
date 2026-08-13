@@ -54,4 +54,11 @@ export interface ChatMessage {
   forwarded: boolean;
   forwardedFromMessageId: number | null;
   reactions: ReactionCount[];
+  starred: boolean;
+}
+
+export interface StarredMessageItem {
+  id: number;
+  starredAt: string;
+  message: ChatMessage;
 }

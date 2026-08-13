@@ -75,4 +75,20 @@ public class MessageController {
 		User currentUser = currentUserResolver.requireCurrentUser();
 		return messageService.removeReaction(currentUser, conversationId, messageId);
 	}
+
+	@PutMapping("/{messageId}/star")
+	public MessageDto starMessage(
+			@PathVariable Long conversationId,
+			@PathVariable Long messageId) {
+		User currentUser = currentUserResolver.requireCurrentUser();
+		return messageService.starMessage(currentUser, conversationId, messageId);
+	}
+
+	@DeleteMapping("/{messageId}/star")
+	public MessageDto unstarMessage(
+			@PathVariable Long conversationId,
+			@PathVariable Long messageId) {
+		User currentUser = currentUserResolver.requireCurrentUser();
+		return messageService.unstarMessage(currentUser, conversationId, messageId);
+	}
 }

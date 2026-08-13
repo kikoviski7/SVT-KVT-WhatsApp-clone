@@ -9,6 +9,7 @@
 
   <div class="wa__toolbar">
     <a class="wa__new" routerLink="/search">New chat</a>
+    <a class="wa__new" routerLink="/starred">Starred</a>
     <a class="wa__new" routerLink="/profile">Profile</a>
     @if (currentUser()?.role === 'SYSTEM_ADMIN') {
       <a class="wa__new" routerLink="/admin/registrations">Registrations</a>

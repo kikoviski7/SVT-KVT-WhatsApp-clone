@@ -60,6 +60,7 @@
           </div>
         }
         <div class="bubble__actions">
+          <button type="button" (click)="toggleStar(message)">{{ message.starred ? 'Unstar' : 'Star' }}</button>
           <button type="button" (click)="startReply(message)">Reply</button>
           <button type="button" (click)="startForward(message)">Forward</button>
           @for (emoji of reactionEmojis; track emoji) {

@@ -141,6 +141,19 @@ export class ConversationComponent implements OnInit, AfterViewChecked {
     });
   }
 
+  toggleStar(message: ChatMessage): void {
+    const request$ = message.starred
+      ? this.conversationApi.unstarMessage(this.conversationId, message.id)
+      : this.conversationApi.starMessage(this.conversationId, message.id);
+
+    request$.subscribe({
+      next: (updated) => this.replaceMessage(updated),
+      error: (err) => {
+        this.error.set(err?.error?.detail || err?.error?.message || 'Could not update star.');
+      }
+    });
+  }
+
   send(): void {
     const content = this.draft.trim();
     if (!content || this.sending()) {
