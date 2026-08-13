@@ -14,6 +14,20 @@
     </div>
   </header>
 
+  <div class="chat__search">
+    <input
+      type="search"
+      [(ngModel)]="messageQuery"
+      name="messageQuery"
+      placeholder="Search messages"
+      (keyup.enter)="searchMessages()"
+    />
+    <button type="button" (click)="searchMessages()">Search</button>
+    @if (messageQuery) {
+      <button type="button" class="chat__search-clear" (click)="clearSearch()">Clear</button>
+    }
+  </div>
+
   <div class="chat__thread" #scrollArea>
     @if (error()) {
       <p class="chat__error">{{ error() }}</p>
@@ -21,7 +35,37 @@
 
     @for (message of messages(); track message.id) {
       <div class="bubble" [class.bubble--mine]="isMine(message)">
+        @if (message.forwarded) {
+          <div class="bubble__forwarded">Forwarded</div>
+        }
+        @if (message.replyToMessageId) {
+          <div class="bubble__reply">
+            <strong>{{ message.replyToSenderName || 'Message' }}</strong>
+            <span>{{ message.replyToContent }}</span>
+          </div>
+        }
         <p>{{ message.content }}</p>
+        @if (message.reactions.length) {
+          <div class="bubble__reactions">
+            @for (reaction of message.reactions; track reaction.emoji) {
+              <button
+                type="button"
+                class="bubble__reaction"
+                [class.bubble__reaction--mine]="reaction.reactedByMe"
+                (click)="toggleReaction(message, reaction.emoji)"
+              >
+                {{ reaction.emoji }} {{ reaction.count }}
+              </button>
+            }
+          </div>
+        }
+        <div class="bubble__actions">
+          <button type="button" (click)="startReply(message)">Reply</button>
+          <button type="button" (click)="startForward(message)">Forward</button>
+          @for (emoji of reactionEmojis; track emoji) {
+            <button type="button" class="bubble__emoji" (click)="toggleReaction(message, emoji)">{{ emoji }}</button>
+          }
+        </div>
         <div class="bubble__meta">
           <time>{{ formatTime(message.sentAt) }}</time>
           @if (isMine(message)) {
@@ -37,10 +81,36 @@
       </div>
     } @empty {
       @if (!error()) {
-        <p class="chat__empty">No messages yet. Say hi.</p>
+        <p class="chat__empty">{{ messageQuery ? 'No matching messages.' : 'No messages yet. Say hi.' }}</p>
       }
     }
   </div>
+
+  @if (forwardingMessage(); as fwd) {
+    <div class="chat__forward">
+      <div class="chat__forward-head">
+        <span>Forward: {{ fwd.content }}</span>
+        <button type="button" (click)="cancelForward()">Cancel</button>
+      </div>
+      <div class="chat__forward-list">
+        @for (chat of otherChats(); track chat.id) {
+          <button type="button" (click)="confirmForward(chat.id)">{{ chatTitle(chat) }}</button>
+        } @empty {
+          <small>No other chats to forward to.</small>
+        }
+      </div>
+    </div>
+  }
+
+  @if (replyTo(); as reply) {
+    <div class="chat__reply-bar">
+      <div>
+        <strong>Replying to {{ reply.senderFirstName || 'message' }}</strong>
+        <small>{{ reply.content }}</small>
+      </div>
+      <button type="button" (click)="cancelReply()">×</button>
+    </div>
+  }
 
   <form class="chat__composer" (ngSubmit)="send()">
     <input

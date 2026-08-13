@@ -15,6 +15,21 @@
     }
   </div>
 
+  <div class="wa__filters">
+    <label>
+      <span>Active from</span>
+      <input type="date" [(ngModel)]="activeFrom" name="activeFrom" />
+    </label>
+    <label>
+      <span>Active to</span>
+      <input type="date" [(ngModel)]="activeTo" name="activeTo" />
+    </label>
+    <div class="wa__filter-actions">
+      <button type="button" (click)="applyFilters()">Filter</button>
+      <button type="button" class="wa__filter-clear" (click)="clearFilters()">Clear</button>
+    </div>
+  </div>
+
   @if (error()) {
     <p class="wa__error">{{ error() }}</p>
   }

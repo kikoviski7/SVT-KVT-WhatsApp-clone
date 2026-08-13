@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
@@ -9,8 +9,15 @@ export class ConversationApiService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = `${environment.apiUrl}/conversations`;
 
-  list(): Observable<Conversation[]> {
-    return this.http.get<Conversation[]>(this.baseUrl);
+  list(filters?: { activeFrom?: string | null; activeTo?: string | null }): Observable<Conversation[]> {
+    let params = new HttpParams();
+    if (filters?.activeFrom) {
+      params = params.set('activeFrom', filters.activeFrom);
+    }
+    if (filters?.activeTo) {
+      params = params.set('activeTo', filters.activeTo);
+    }
+    return this.http.get<Conversation[]>(this.baseUrl, { params });
   }
 
   openOrGetDirect(otherUserId: number): Observable<Conversation> {
@@ -21,11 +28,47 @@ export class ConversationApiService {
     return this.http.get<Conversation>(`${this.baseUrl}/${conversationId}`);
   }
 
-  listMessages(conversationId: number): Observable<ChatMessage[]> {
-    return this.http.get<ChatMessage[]>(`${this.baseUrl}/${conversationId}/messages`);
+  listMessages(conversationId: number, query?: string): Observable<ChatMessage[]> {
+    let params = new HttpParams();
+    const q = query?.trim();
+    if (q) {
+      params = params.set('q', q);
+    }
+    return this.http.get<ChatMessage[]>(`${this.baseUrl}/${conversationId}/messages`, { params });
   }
 
-  sendMessage(conversationId: number, content: string): Observable<ChatMessage> {
-    return this.http.post<ChatMessage>(`${this.baseUrl}/${conversationId}/messages`, { content });
+  sendMessage(
+    conversationId: number,
+    content: string,
+    replyToMessageId?: number | null
+  ): Observable<ChatMessage> {
+    return this.http.post<ChatMessage>(`${this.baseUrl}/${conversationId}/messages`, {
+      content,
+      replyToMessageId: replyToMessageId ?? null
+    });
+  }
+
+  forwardMessage(
+    conversationId: number,
+    messageId: number,
+    targetConversationId: number
+  ): Observable<ChatMessage> {
+    return this.http.post<ChatMessage>(
+      `${this.baseUrl}/${conversationId}/messages/${messageId}/forward`,
+      { targetConversationId }
+    );
+  }
+
+  reactToMessage(conversationId: number, messageId: number, emoji: string): Observable<ChatMessage> {
+    return this.http.put<ChatMessage>(
+      `${this.baseUrl}/${conversationId}/messages/${messageId}/reactions`,
+      { emoji }
+    );
+  }
+
+  removeReaction(conversationId: number, messageId: number): Observable<ChatMessage> {
+    return this.http.delete<ChatMessage>(
+      `${this.baseUrl}/${conversationId}/messages/${messageId}/reactions`
+    );
   }
 }

@@ -1,4 +1,5 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Conversation } from '../../core/models';
 import { ConversationApiService } from '../../core/conversation-api.service';
@@ -7,7 +8,7 @@ import { SessionService } from '../../core/session.service';
 
 @Component({
   selector: 'app-chat-list',
-  imports: [RouterLink],
+  imports: [RouterLink, FormsModule],
   templateUrl: './chat-list.component.html',
   styleUrl: './chat-list.component.scss'
 })
@@ -21,6 +22,9 @@ export class ChatListComponent implements OnInit {
   readonly loading = signal(false);
   readonly currentUser = this.session.currentUser;
 
+  activeFrom = '';
+  activeTo = '';
+
   ngOnInit(): void {
     this.loadConversations();
   }
@@ -28,6 +32,16 @@ export class ChatListComponent implements OnInit {
   logout(): void {
     this.session.clearSession();
     void this.router.navigate(['/login']);
+  }
+
+  applyFilters(): void {
+    this.loadConversations();
+  }
+
+  clearFilters(): void {
+    this.activeFrom = '';
+    this.activeTo = '';
+    this.loadConversations();
   }
 
   openConversation(conversation: Conversation): void {
@@ -65,15 +79,21 @@ export class ChatListComponent implements OnInit {
 
   private loadConversations(): void {
     this.loading.set(true);
-    this.conversationApi.list().subscribe({
-      next: (conversations) => {
-        this.conversations.set(conversations);
-        this.loading.set(false);
-      },
-      error: (err) => {
-        this.loading.set(false);
-        this.error.set(err?.error?.detail || err?.error?.message || 'Could not load chats.');
-      }
-    });
+    this.error.set(null);
+    this.conversationApi
+      .list({
+        activeFrom: this.activeFrom ? `${this.activeFrom}T00:00:00Z` : null,
+        activeTo: this.activeTo ? `${this.activeTo}T23:59:59Z` : null
+      })
+      .subscribe({
+        next: (conversations) => {
+          this.conversations.set(conversations);
+          this.loading.set(false);
+        },
+        error: (err) => {
+          this.loading.set(false);
+          this.error.set(err?.error?.detail || err?.error?.message || 'Could not load chats.');
+        }
+      });
   }
 }

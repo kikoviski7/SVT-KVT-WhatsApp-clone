@@ -31,6 +31,12 @@ export interface Conversation {
   lastMessagePreview: string | null;
 }
 
+export interface ReactionCount {
+  emoji: string;
+  count: number;
+  reactedByMe: boolean;
+}
+
 export interface ChatMessage {
   id: number;
   conversationId: number;
@@ -42,4 +48,10 @@ export interface ChatMessage {
   content: string | null;
   sentAt: string;
   deliveryStatus: 'SENT' | 'DELIVERED' | 'READ' | null;
+  replyToMessageId: number | null;
+  replyToContent: string | null;
+  replyToSenderName: string | null;
+  forwarded: boolean;
+  forwardedFromMessageId: number | null;
+  reactions: ReactionCount[];
 }

@@ -1,9 +1,11 @@
 package com.sitapp.backend.dto;
 
-import java.time.Instant;
+import java.util.List;
 
 import com.sitapp.backend.model.enums.DeliveryStatus;
 import com.sitapp.backend.model.enums.MessageType;
+
+import java.time.Instant;
 
 public record MessageDto(
 		Long id,
@@ -15,5 +17,11 @@ public record MessageDto(
 		MessageType type,
 		String content,
 		Instant sentAt,
-		DeliveryStatus deliveryStatus) {
+		DeliveryStatus deliveryStatus,
+		Long replyToMessageId,
+		String replyToContent,
+		String replyToSenderName,
+		boolean forwarded,
+		Long forwardedFromMessageId,
+		List<ReactionCountDto> reactions) {
 }

@@ -44,14 +44,31 @@ public class ConversationService {
 	}
 
 	@Transactional(readOnly = true)
-	public List<ConversationDto> listConversations(User currentUser) {
+	public List<ConversationDto> listConversations(User currentUser, Instant activeFrom, Instant activeTo) {
 		return participantRepository.findByUserIdOrderByConversationLastMessageAtDesc(currentUser.getId()).stream()
+				.filter(participant -> matchesActivity(participant.getConversation().getLastMessageAt(), activeFrom, activeTo))
 				.sorted(Comparator
 						.comparing((ConversationParticipant p) -> p.getConversation().getLastMessageAt(),
 								Comparator.nullsLast(Comparator.reverseOrder()))
 						.thenComparing(p -> p.getConversation().getId(), Comparator.reverseOrder()))
 				.map(participant -> toDto(participant.getConversation(), currentUser, participant))
 				.toList();
+	}
+
+	private boolean matchesActivity(Instant lastMessageAt, Instant activeFrom, Instant activeTo) {
+		if (activeFrom == null && activeTo == null) {
+			return true;
+		}
+		if (lastMessageAt == null) {
+			return false;
+		}
+		if (activeFrom != null && lastMessageAt.isBefore(activeFrom)) {
+			return false;
+		}
+		if (activeTo != null && lastMessageAt.isAfter(activeTo)) {
+			return false;
+		}
+		return true;
 	}
 
 	@Transactional

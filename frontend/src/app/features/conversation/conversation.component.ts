@@ -21,10 +21,16 @@ export class ConversationComponent implements OnInit, AfterViewChecked {
 
   readonly conversation = signal<Conversation | null>(null);
   readonly messages = signal<ChatMessage[]>([]);
+  readonly otherChats = signal<Conversation[]>([]);
   readonly error = signal<string | null>(null);
   readonly sending = signal(false);
+  readonly replyTo = signal<ChatMessage | null>(null);
+  readonly forwardingMessage = signal<ChatMessage | null>(null);
+
+  readonly reactionEmojis = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
 
   draft = '';
+  messageQuery = '';
   private shouldStickToBottom = true;
   private conversationId = 0;
 
@@ -47,6 +53,12 @@ export class ConversationComponent implements OnInit, AfterViewChecked {
       },
       error: (err) => this.error.set(err?.error?.detail || err?.error?.message || 'Failed to load chat.')
     });
+
+    this.conversationApi.list().subscribe({
+      next: (chats) => {
+        this.otherChats.set(chats.filter((c) => c.id !== this.conversationId));
+      }
+    });
   }
 
   ngAfterViewChecked(): void {
@@ -65,6 +77,70 @@ export class ConversationComponent implements OnInit, AfterViewChecked {
     return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   }
 
+  searchMessages(): void {
+    this.reloadMessages(false);
+  }
+
+  clearSearch(): void {
+    this.messageQuery = '';
+    this.reloadMessages(true);
+  }
+
+  startReply(message: ChatMessage): void {
+    this.replyTo.set(message);
+    this.forwardingMessage.set(null);
+  }
+
+  cancelReply(): void {
+    this.replyTo.set(null);
+  }
+
+  startForward(message: ChatMessage): void {
+    this.forwardingMessage.set(message);
+    this.replyTo.set(null);
+  }
+
+  cancelForward(): void {
+    this.forwardingMessage.set(null);
+  }
+
+  confirmForward(targetConversationId: number): void {
+    const message = this.forwardingMessage();
+    if (!message) {
+      return;
+    }
+    this.conversationApi.forwardMessage(this.conversationId, message.id, targetConversationId).subscribe({
+      next: () => {
+        this.forwardingMessage.set(null);
+        if (targetConversationId === this.conversationId) {
+          this.reloadMessages(true);
+        }
+      },
+      error: (err) => {
+        this.error.set(err?.error?.detail || err?.error?.message || 'Could not forward message.');
+      }
+    });
+  }
+
+  chatTitle(chat: Conversation): string {
+    const other = chat.otherParticipant;
+    return other ? `${other.firstName} ${other.lastName}` : `Chat #${chat.id}`;
+  }
+
+  toggleReaction(message: ChatMessage, emoji: string): void {
+    const existing = message.reactions.find((r) => r.emoji === emoji && r.reactedByMe);
+    const request$ = existing
+      ? this.conversationApi.removeReaction(this.conversationId, message.id)
+      : this.conversationApi.reactToMessage(this.conversationId, message.id, emoji);
+
+    request$.subscribe({
+      next: (updated) => this.replaceMessage(updated),
+      error: (err) => {
+        this.error.set(err?.error?.detail || err?.error?.message || 'Could not update reaction.');
+      }
+    });
+  }
+
   send(): void {
     const content = this.draft.trim();
     if (!content || this.sending()) {
@@ -73,10 +149,16 @@ export class ConversationComponent implements OnInit, AfterViewChecked {
 
     this.sending.set(true);
     this.error.set(null);
-    this.conversationApi.sendMessage(this.conversationId, content).subscribe({
+    const replyId = this.replyTo()?.id ?? null;
+    this.conversationApi.sendMessage(this.conversationId, content, replyId).subscribe({
       next: (message) => {
-        this.messages.update((list) => [...list, message]);
+        if (!this.messageQuery.trim()) {
+          this.messages.update((list) => [...list, message]);
+        } else {
+          this.reloadMessages(false);
+        }
         this.draft = '';
+        this.replyTo.set(null);
         this.sending.set(false);
         this.shouldStickToBottom = true;
       },
@@ -104,11 +186,15 @@ export class ConversationComponent implements OnInit, AfterViewChecked {
     return mediaUrl(this.conversation()?.otherParticipant?.profileImagePath);
   }
 
-  private reloadMessages(): void {
-    this.conversationApi.listMessages(this.conversationId).subscribe({
+  private replaceMessage(updated: ChatMessage): void {
+    this.messages.update((list) => list.map((m) => (m.id === updated.id ? updated : m)));
+  }
+
+  private reloadMessages(stickToBottom = true): void {
+    this.conversationApi.listMessages(this.conversationId, this.messageQuery).subscribe({
       next: (messages) => {
         this.messages.set(messages);
-        this.shouldStickToBottom = true;
+        this.shouldStickToBottom = stickToBottom && !this.messageQuery.trim();
       },
       error: (err) => this.error.set(err?.error?.detail || err?.error?.message || 'Failed to load messages.')
     });
