@@ -39,6 +39,33 @@ export interface AdminUser {
   lastActivityAt: string | null;
 }
 
+export interface NamedCount {
+  id: number;
+  name: string;
+  count: number;
+}
+
+export interface PeriodCount {
+  period: string;
+  count: number;
+}
+
+export interface AnalyticsOverview {
+  from: string;
+  to: string;
+  granularity: 'DAY' | 'WEEK' | 'MONTH' | 'YEAR';
+  registeredUsers: number;
+  activeUsers: number;
+  textMessages: number;
+  voiceMessages: number;
+  totalMessages: number;
+  groupsCreated: number;
+  topUsers: NamedCount[];
+  topGroups: NamedCount[];
+  messageSeries: PeriodCount[];
+  activeUserSeries: PeriodCount[];
+}
+
 export interface Conversation {
   id: number;
   type: 'DIRECT' | 'GROUP';

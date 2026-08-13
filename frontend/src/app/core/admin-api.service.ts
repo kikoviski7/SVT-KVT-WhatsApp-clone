@@ -1,14 +1,15 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { AdminUser, PendingRegistration } from './models';
+import { AdminUser, AnalyticsOverview, PendingRegistration } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class AdminApiService {
   private readonly http = inject(HttpClient);
   private readonly registrationsUrl = `${environment.apiUrl}/admin/registrations`;
   private readonly usersUrl = `${environment.apiUrl}/admin/users`;
+  private readonly analyticsUrl = `${environment.apiUrl}/admin/analytics`;
 
   listPending(): Observable<PendingRegistration[]> {
     return this.http.get<PendingRegistration[]>(`${this.registrationsUrl}/pending`);
@@ -32,5 +33,17 @@ export class AdminApiService {
 
   unblockUser(userId: number): Observable<AdminUser> {
     return this.http.post<AdminUser>(`${this.usersUrl}/${userId}/unblock`, {});
+  }
+
+  analytics(
+    from: string,
+    to: string,
+    granularity: 'DAY' | 'WEEK' | 'MONTH' | 'YEAR'
+  ): Observable<AnalyticsOverview> {
+    const params = new HttpParams()
+      .set('from', from)
+      .set('to', to)
+      .set('granularity', granularity);
+    return this.http.get<AnalyticsOverview>(this.analyticsUrl, { params });
   }
 }

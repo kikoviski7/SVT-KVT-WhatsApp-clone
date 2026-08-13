@@ -1,0 +1,90 @@
+<section class="wa">
+  <header class="wa__top">
+    <div class="wa__brand-row">
+      <a class="wa__back" routerLink="/" aria-label="Back">‹</a>
+      <div class="wa__brand">Analytics</div>
+    </div>
+  </header>
+
+  <div class="wa__filters">
+    <label>
+      <span>From</span>
+      <input type="date" [(ngModel)]="from" name="from" />
+    </label>
+    <label>
+      <span>To</span>
+      <input type="date" [(ngModel)]="to" name="to" />
+    </label>
+    <label>
+      <span>Granularity</span>
+      <select [(ngModel)]="granularity" name="granularity">
+        <option value="DAY">Daily</option>
+        <option value="WEEK">Weekly</option>
+        <option value="MONTH">Monthly</option>
+        <option value="YEAR">Yearly</option>
+      </select>
+    </label>
+    <button type="button" (click)="load()" [disabled]="loading()">Load</button>
+  </div>
+
+  @if (error()) {
+    <p class="wa__error">{{ error() }}</p>
+  }
+
+  @if (data(); as overview) {
+    <div class="wa__stats">
+      <div><strong>{{ overview.registeredUsers }}</strong><span>Registered users</span></div>
+      <div><strong>{{ overview.activeUsers }}</strong><span>Active users</span></div>
+      <div><strong>{{ overview.totalMessages }}</strong><span>Messages</span></div>
+      <div><strong>{{ overview.textMessages }}</strong><span>Text</span></div>
+      <div><strong>{{ overview.voiceMessages }}</strong><span>Voice</span></div>
+      <div><strong>{{ overview.groupsCreated }}</strong><span>Groups created</span></div>
+    </div>
+
+    <div class="wa__columns">
+      <section>
+        <h2>Top users</h2>
+        <ul>
+          @for (item of overview.topUsers; track item.id) {
+            <li><span>{{ item.name }}</span><strong>{{ item.count }}</strong></li>
+          } @empty {
+            <li class="wa__empty">No data</li>
+          }
+        </ul>
+      </section>
+      <section>
+        <h2>Top groups</h2>
+        <ul>
+          @for (item of overview.topGroups; track item.id) {
+            <li><span>{{ item.name }}</span><strong>{{ item.count }}</strong></li>
+          } @empty {
+            <li class="wa__empty">No data</li>
+          }
+        </ul>
+      </section>
+    </div>
+
+    <div class="wa__columns">
+      <section>
+        <h2>Messages by period</h2>
+        <ul>
+          @for (item of overview.messageSeries; track item.period) {
+            <li><span>{{ item.period }}</span><strong>{{ item.count }}</strong></li>
+          } @empty {
+            <li class="wa__empty">No data</li>
+          }
+        </ul>
+      </section>
+      <section>
+        <h2>Active users by period</h2>
+        <ul>
+          @for (item of overview.activeUserSeries; track item.period) {
+            <li><span>{{ item.period }}</span><strong>{{ item.count }}</strong></li>
+          } @empty {
+            <li class="wa__empty">No data</li>
+          }
+        </ul>
+      </section>
+    </div>
+  }
+</section>

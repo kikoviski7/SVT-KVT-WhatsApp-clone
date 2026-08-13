@@ -1,0 +1,150 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+.wa {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #fff;
+  overflow: auto;
+}
+
+.wa__top {
+  display: flex;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  background: var(--wa-teal-dark);
+  color: #fff;
+}
+
+.wa__brand-row {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.wa__back {
+  color: #fff;
+  text-decoration: none;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.wa__brand {
+  font-weight: 600;
+}
+
+.wa__filters {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.55rem;
+  align-items: end;
+  padding: 0.7rem 0.85rem;
+  background: var(--wa-panel);
+  border-bottom: 1px solid var(--wa-border);
+}
+
+.wa__filters label {
+  display: grid;
+  gap: 0.2rem;
+  font-size: 0.75rem;
+  color: var(--wa-muted);
+}
+
+.wa__filters input,
+.wa__filters select {
+  height: 32px;
+  border: 1px solid var(--wa-border);
+  border-radius: 8px;
+  padding: 0 0.45rem;
+  background: #fff;
+}
+
+.wa__filters button {
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--wa-teal);
+  color: #fff;
+  cursor: pointer;
+}
+
+.wa__error {
+  margin: 0;
+  padding: 0.65rem 1rem;
+  color: var(--wa-danger);
+  background: #fff5f5;
+}
+
+.wa__stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+  padding: 0.85rem;
+}
+
+.wa__stats div {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.7rem 0.8rem;
+  background: var(--wa-panel);
+  border-radius: 8px;
+}
+
+.wa__stats strong {
+  font-size: 1.25rem;
+}
+
+.wa__stats span {
+  font-size: 0.8rem;
+  color: var(--wa-muted);
+}
+
+.wa__columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  padding: 0 0.85rem 1rem;
+}
+
+.wa__columns h2 {
+  margin: 0 0 0.45rem;
+  font-size: 0.95rem;
+  color: var(--wa-teal-dark);
+}
+
+.wa__columns ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--wa-border);
+  border-radius: 8px;
+}
+
+.wa__columns li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.55rem 0.7rem;
+  border-bottom: 1px solid var(--wa-border);
+  font-size: 0.85rem;
+}
+
+.wa__columns li:last-child {
+  border-bottom: 0;
+}
+
+.wa__empty {
+  color: var(--wa-muted);
+  justify-content: center !important;
+}
+
+@media (max-width: 800px) {
+  .wa__filters,
+  .wa__stats,
+  .wa__columns {
+    grid-template-columns: 1fr;
+  }
+}
