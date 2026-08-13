@@ -10,18 +10,20 @@
     </div>
   </header>
 
-  @if (error()) {
-    <p class="chat__error">{{ error() }}</p>
-  }
-
   <div class="chat__thread" #scrollArea>
+    @if (error()) {
+      <p class="chat__error">{{ error() }}</p>
+    }
+
     @for (message of messages(); track message.id) {
       <div class="bubble" [class.bubble--mine]="isMine(message)">
         <p>{{ message.content }}</p>
         <time>{{ formatTime(message.sentAt) }}</time>
       </div>
     } @empty {
-      <p class="chat__empty">No messages yet. Say hi.</p>
+      @if (!error()) {
+        <p class="chat__empty">No messages yet. Say hi.</p>
+      }
     }
   </div>
 

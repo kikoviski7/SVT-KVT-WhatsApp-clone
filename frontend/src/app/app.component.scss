@@ -9,4 +9,13 @@
   margin: 0 auto;
   background: var(--wa-panel);
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+}
+
+/* Routed page component is inserted next to router-outlet */
+.app > :not(router-outlet) {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
 }
