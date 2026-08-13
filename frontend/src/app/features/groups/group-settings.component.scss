@@ -1,0 +1,135 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+.wa {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  overflow: auto;
+}
+
+.wa__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  background: var(--wa-teal-dark);
+  color: #fff;
+}
+
+.wa__brand-row {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.wa__back {
+  color: #fff;
+  text-decoration: none;
+  font-size: 1.5rem;
+}
+
+.wa__brand {
+  font-weight: 600;
+}
+
+.wa__chat {
+  border: 0;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  padding: 0.35rem 0.55rem;
+  cursor: pointer;
+}
+
+.wa__error,
+.wa__info {
+  margin: 0;
+  padding: 0.65rem 1rem;
+}
+
+.wa__error {
+  color: var(--wa-danger);
+  background: #fff5f5;
+}
+
+.wa__info {
+  color: var(--wa-teal-dark);
+  background: #eefaf4;
+}
+
+.wa__form,
+.wa__block {
+  padding: 0.85rem 1rem;
+  display: grid;
+  gap: 0.55rem;
+  border-bottom: 1px solid var(--wa-border);
+}
+
+label {
+  display: grid;
+  gap: 0.2rem;
+  font-size: 0.88rem;
+}
+
+input,
+select {
+  height: 34px;
+  border: 1px solid var(--wa-border);
+  border-radius: 8px;
+  padding: 0 0.55rem;
+}
+
+button {
+  border: 0;
+  border-radius: 8px;
+  background: var(--wa-teal);
+  color: #fff;
+  padding: 0.4rem 0.7rem;
+  cursor: pointer;
+  font-size: 0.82rem;
+}
+
+button.no {
+  background: var(--wa-danger);
+}
+
+h2 {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--wa-teal-dark);
+}
+
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.45rem 0;
+  border-bottom: 1px solid var(--wa-border);
+  font-size: 0.85rem;
+}
+
+.wa__actions {
+  display: flex;
+  gap: 0.3rem;
+}
+
+.wa__add {
+  display: flex;
+  gap: 0.4rem;
+}
+
+code {
+  font-size: 0.8rem;
+  word-break: break-all;
+}

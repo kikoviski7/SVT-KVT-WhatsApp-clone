@@ -183,12 +183,20 @@ export class ConversationComponent implements OnInit, AfterViewChecked {
   }
 
   title(): string {
-    const other = this.conversation()?.otherParticipant;
+    const conversation = this.conversation();
+    if (conversation?.type === 'GROUP') {
+      return conversation.groupName || 'Group';
+    }
+    const other = conversation?.otherParticipant;
     return other ? `${other.firstName} ${other.lastName}` : 'Chat';
   }
 
   initials(): string {
-    const other = this.conversation()?.otherParticipant;
+    const conversation = this.conversation();
+    if (conversation?.type === 'GROUP') {
+      return (conversation.groupName || 'G').charAt(0).toUpperCase();
+    }
+    const other = conversation?.otherParticipant;
     if (!other) {
       return '?';
     }
@@ -196,7 +204,11 @@ export class ConversationComponent implements OnInit, AfterViewChecked {
   }
 
   avatarUrl(): string | null {
-    return mediaUrl(this.conversation()?.otherParticipant?.profileImagePath);
+    const conversation = this.conversation();
+    if (conversation?.type === 'GROUP') {
+      return mediaUrl(conversation.groupImagePath);
+    }
+    return mediaUrl(conversation?.otherParticipant?.profileImagePath);
   }
 
   private replaceMessage(updated: ChatMessage): void {

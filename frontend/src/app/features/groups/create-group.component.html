@@ -1,0 +1,39 @@
+<section class="wa">
+  <header class="wa__top">
+    <div class="wa__brand-row">
+      <a class="wa__back" routerLink="/" aria-label="Back">‹</a>
+      <div class="wa__brand">New group</div>
+    </div>
+  </header>
+
+  <form class="wa__form" (ngSubmit)="create()">
+    <label>
+      <span>Name</span>
+      <input [(ngModel)]="name" name="name" required />
+    </label>
+    <label>
+      <span>Description</span>
+      <input [(ngModel)]="description" name="description" />
+    </label>
+    <label>
+      <span>Photo</span>
+      <input type="file" accept="image/*" (change)="onFileSelected($event)" />
+    </label>
+
+    <div class="wa__members">
+      <h2>Add members</h2>
+      @for (user of users(); track user.id) {
+        <label class="wa__member">
+          <input type="checkbox" [checked]="isSelected(user.id)" (change)="toggleUser(user.id)" />
+          <span>{{ user.firstName }} {{ user.lastName }} ({{ user.username }})</span>
+        </label>
+      }
+    </div>
+
+    @if (error()) {
+      <p class="wa__error">{{ error() }}</p>
+    }
+
+    <button type="submit" [disabled]="loading()">Create group</button>
+  </form>
+</section>

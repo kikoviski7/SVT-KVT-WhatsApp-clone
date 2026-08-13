@@ -29,7 +29,16 @@ public class MediaController {
 
 	@GetMapping("/profiles/{filename}")
 	public ResponseEntity<Resource> getProfileImage(@PathVariable String filename) {
-		Path path = fileStorageService.resolveStoredPath("profiles/" + filename);
+		return serve("profiles/" + filename);
+	}
+
+	@GetMapping("/groups/{filename}")
+	public ResponseEntity<Resource> getGroupImage(@PathVariable String filename) {
+		return serve("groups/" + filename);
+	}
+
+	private ResponseEntity<Resource> serve(String relativePath) {
+		Path path = fileStorageService.resolveStoredPath(relativePath);
 		if (!Files.exists(path) || !Files.isRegularFile(path)) {
 			throw new ResponseStatusException(HttpStatus.NOT_FOUND, "File not found");
 		}

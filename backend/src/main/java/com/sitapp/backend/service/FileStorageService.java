@@ -27,29 +27,15 @@ public class FileStorageService {
 	public FileStorageService(@Value("${app.upload-dir}") String uploadDir) throws IOException {
 		this.uploadRoot = Paths.get(uploadDir).toAbsolutePath().normalize();
 		Files.createDirectories(uploadRoot.resolve("profiles"));
+		Files.createDirectories(uploadRoot.resolve("groups"));
 	}
 
 	public String storeProfileImage(MultipartFile file) {
-		if (file == null || file.isEmpty()) {
-			return null;
-		}
+		return storeImage(file, "profiles");
+	}
 
-		String contentType = file.getContentType();
-		if (contentType == null || !ALLOWED_CONTENT_TYPES.contains(contentType)) {
-			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Profile image must be JPEG, PNG, WEBP, or GIF");
-		}
-
-		String extension = extensionFor(contentType);
-		String filename = UUID.randomUUID() + extension;
-		Path destination = uploadRoot.resolve("profiles").resolve(filename);
-
-		try {
-			Files.copy(file.getInputStream(), destination);
-		} catch (IOException ex) {
-			throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Could not store profile image");
-		}
-
-		return "profiles/" + filename;
+	public String storeGroupImage(MultipartFile file) {
+		return storeImage(file, "groups");
 	}
 
 	public Path resolveStoredPath(String relativePath) {
@@ -58,6 +44,29 @@ public class FileStorageService {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid media path");
 		}
 		return resolved;
+	}
+
+	private String storeImage(MultipartFile file, String folder) {
+		if (file == null || file.isEmpty()) {
+			return null;
+		}
+
+		String contentType = file.getContentType();
+		if (contentType == null || !ALLOWED_CONTENT_TYPES.contains(contentType)) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Image must be JPEG, PNG, WEBP, or GIF");
+		}
+
+		String extension = extensionFor(contentType);
+		String filename = UUID.randomUUID() + extension;
+		Path destination = uploadRoot.resolve(folder).resolve(filename);
+
+		try {
+			Files.copy(file.getInputStream(), destination);
+		} catch (IOException ex) {
+			throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Could not store image");
+		}
+
+		return folder + "/" + filename;
 	}
 
 	private String extensionFor(String contentType) {

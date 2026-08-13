@@ -49,11 +49,18 @@ export class ChatListComponent implements OnInit {
   }
 
   title(conversation: Conversation): string {
+    if (conversation.type === 'GROUP') {
+      return conversation.groupName || `Group #${conversation.id}`;
+    }
     const other = conversation.otherParticipant;
     return other ? `${other.firstName} ${other.lastName}` : `Chat #${conversation.id}`;
   }
 
   initials(conversation: Conversation): string {
+    if (conversation.type === 'GROUP') {
+      const name = conversation.groupName || 'G';
+      return name.charAt(0).toUpperCase();
+    }
     const other = conversation.otherParticipant;
     if (!other) {
       return '?';
@@ -62,6 +69,9 @@ export class ChatListComponent implements OnInit {
   }
 
   avatarUrl(conversation: Conversation): string | null {
+    if (conversation.type === 'GROUP') {
+      return mediaUrl(conversation.groupImagePath);
+    }
     return mediaUrl(conversation.otherParticipant?.profileImagePath);
   }
 

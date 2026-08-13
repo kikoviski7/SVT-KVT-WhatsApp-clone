@@ -10,6 +10,9 @@ import { AdminUsersComponent } from './features/admin/admin-users.component';
 import { AdminAnalyticsComponent } from './features/admin/admin-analytics.component';
 import { ProfileComponent } from './features/profile/profile.component';
 import { StarredMessagesComponent } from './features/starred/starred-messages.component';
+import { CreateGroupComponent } from './features/groups/create-group.component';
+import { GroupSettingsComponent } from './features/groups/group-settings.component';
+import { JoinGroupComponent } from './features/groups/join-group.component';
 
 export const routes: Routes = [
   { path: 'login', component: LoginComponent, canActivate: [guestGuard] },
@@ -18,6 +21,9 @@ export const routes: Routes = [
   { path: 'profile', component: ProfileComponent, canActivate: [authGuard] },
   { path: 'starred', component: StarredMessagesComponent, canActivate: [authGuard] },
   { path: 'search', component: UserSearchComponent, canActivate: [authGuard] },
+  { path: 'groups/new', component: CreateGroupComponent, canActivate: [authGuard] },
+  { path: 'groups/:groupId', component: GroupSettingsComponent, canActivate: [authGuard] },
+  { path: 'join/:token', component: JoinGroupComponent, canActivate: [authGuard] },
   { path: 'conversations/:id', component: ConversationComponent, canActivate: [authGuard] },
   { path: 'admin/registrations', component: AdminRegistrationsComponent, canActivate: [adminGuard] },
   { path: 'admin/users', component: AdminUsersComponent, canActivate: [adminGuard] },

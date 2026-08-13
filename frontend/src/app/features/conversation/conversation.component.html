@@ -8,10 +8,15 @@
     }
     <div class="chat__title">
       <strong>{{ title() }}</strong>
-      @if (conversation()?.otherParticipant; as other) {
-        <small>{{ other.about || 'Hey there! I am using SitApp.' }}</small>
+      @if (conversation()?.type === 'GROUP') {
+        <small>{{ conversation()?.groupDescription || 'Group chat' }}</small>
+      } @else if (conversation()?.otherParticipant) {
+        <small>{{ conversation()!.otherParticipant!.about || 'Hey there! I am using SitApp.' }}</small>
       }
     </div>
+    @if (conversation()?.type === 'GROUP' && conversation()?.groupId) {
+      <a class="chat__settings" [routerLink]="['/groups', conversation()!.groupId]">Settings</a>
+    }
   </header>
 
   <div class="chat__search">
@@ -34,7 +39,10 @@
     }
 
     @for (message of messages(); track message.id) {
-      <div class="bubble" [class.bubble--mine]="isMine(message)">
+      <div class="bubble" [class.bubble--mine]="isMine(message)" [class.bubble--system]="message.type === 'SYSTEM'">
+        @if (message.type === 'SYSTEM') {
+          <p class="bubble__system">{{ message.content }}</p>
+        } @else {
         @if (message.forwarded) {
           <div class="bubble__forwarded">Forwarded</div>
         }
@@ -79,6 +87,7 @@
             </span>
           }
         </div>
+        }
       </div>
     } @empty {
       @if (!error()) {

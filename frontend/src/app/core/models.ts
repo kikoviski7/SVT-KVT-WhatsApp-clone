@@ -73,6 +73,33 @@ export interface Conversation {
   otherParticipant: UserSummary | null;
   unreadCount: number;
   lastMessagePreview: string | null;
+  groupId: number | null;
+  groupName: string | null;
+  groupDescription: string | null;
+  groupImagePath: string | null;
+  currentUserIsGroupAdmin: boolean;
+  inviteToken: string | null;
+  inviteActive: boolean;
+}
+
+export interface GroupMember {
+  userId: number;
+  username: string;
+  firstName: string;
+  lastName: string;
+  profileImagePath: string | null;
+  role: 'MEMBER' | 'ADMIN';
+}
+
+export interface GroupDetails {
+  conversation: Conversation;
+  members: GroupMember[];
+}
+
+export interface InviteLink {
+  token: string | null;
+  active: boolean;
+  joinPath: string | null;
 }
 
 export interface ReactionCount {

@@ -1,0 +1,12 @@
+<section class="wa">
+  <header class="wa__top">
+    <div class="wa__brand">Joining group…</div>
+  </header>
+  @if (loading()) {
+    <p class="wa__msg">Please wait</p>
+  }
+  @if (error()) {
+    <p class="wa__error">{{ error() }}</p>
+    <a routerLink="/">Back to chats</a>
+  }
+</section>

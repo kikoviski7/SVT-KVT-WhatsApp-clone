@@ -1,0 +1,95 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+.wa {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  overflow: auto;
+}
+
+.wa__top {
+  display: flex;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  background: var(--wa-teal-dark);
+  color: #fff;
+}
+
+.wa__brand-row {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.wa__back {
+  color: #fff;
+  text-decoration: none;
+  font-size: 1.5rem;
+}
+
+.wa__brand {
+  font-weight: 600;
+}
+
+.wa__form {
+  width: min(100%, 28rem);
+  margin: 0 auto;
+  padding: 1rem;
+  display: grid;
+  gap: 0.7rem;
+}
+
+label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.88rem;
+}
+
+input[type='text'],
+input:not([type]),
+input[type='file'] {
+  height: 34px;
+  border: 1px solid var(--wa-border);
+  border-radius: 8px;
+  padding: 0 0.7rem;
+}
+
+.wa__members {
+  display: grid;
+  gap: 0.35rem;
+  max-height: 14rem;
+  overflow: auto;
+  border: 1px solid var(--wa-border);
+  border-radius: 8px;
+  padding: 0.55rem;
+}
+
+.wa__members h2 {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.wa__member {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.85rem;
+}
+
+button[type='submit'] {
+  height: 38px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--wa-teal);
+  color: #fff;
+  cursor: pointer;
+}
+
+.wa__error {
+  margin: 0;
+  color: var(--wa-danger);
+}

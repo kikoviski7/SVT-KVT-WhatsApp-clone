@@ -1,0 +1,80 @@
+<section class="wa">
+  <header class="wa__top">
+    <div class="wa__brand-row">
+      <a class="wa__back" routerLink="/" aria-label="Back">‹</a>
+      <div class="wa__brand">Group settings</div>
+    </div>
+    <button type="button" class="wa__chat" (click)="openChat()">Open chat</button>
+  </header>
+
+  @if (error()) {
+    <p class="wa__error">{{ error() }}</p>
+  }
+  @if (info()) {
+    <p class="wa__info">{{ info() }}</p>
+  }
+
+  @if (details(); as group) {
+    @if (group.conversation.currentUserIsGroupAdmin) {
+      <form class="wa__form" (ngSubmit)="save()">
+        <label>
+          <span>Name</span>
+          <input [(ngModel)]="name" name="name" />
+        </label>
+        <label>
+          <span>Description</span>
+          <input [(ngModel)]="description" name="description" />
+        </label>
+        <label>
+          <span>Photo</span>
+          <input type="file" accept="image/*" (change)="onFileSelected($event)" />
+        </label>
+        <button type="submit">Save</button>
+      </form>
+
+      <div class="wa__block">
+        <h2>Invite link</h2>
+        @if (invite()?.active && invite()?.joinPath) {
+          <code>{{ invite()?.joinPath }}</code>
+          <button type="button" class="no" (click)="revokeInvite()">Revoke</button>
+        } @else {
+          <button type="button" (click)="generateInvite()">Generate invite link</button>
+        }
+      </div>
+
+      <div class="wa__block">
+        <h2>Add member</h2>
+        <div class="wa__add">
+          <select [(ngModel)]="addUserId" name="addUserId">
+            <option [ngValue]="null">Select user</option>
+            @for (user of availableUsers(); track user.id) {
+              <option [ngValue]="user.id">{{ user.firstName }} {{ user.lastName }}</option>
+            }
+          </select>
+          <button type="button" (click)="addMember()">Add</button>
+        </div>
+      </div>
+    }
+
+    <div class="wa__block">
+      <h2>Members</h2>
+      <ul>
+        @for (member of group.members; track member.userId) {
+          <li>
+            <span>{{ member.firstName }} {{ member.lastName }} · {{ member.role }}</span>
+            @if (group.conversation.currentUserIsGroupAdmin) {
+              <span class="wa__actions">
+                @if (member.role === 'MEMBER') {
+                  <button type="button" (click)="makeAdmin(member.userId)">Make admin</button>
+                } @else {
+                  <button type="button" (click)="makeMember(member.userId)">Make member</button>
+                }
+                <button type="button" class="no" (click)="removeMember(member.userId)">Remove</button>
+              </span>
+            }
+          </li>
+        }
+      </ul>
+    </div>
+  }
+</section>

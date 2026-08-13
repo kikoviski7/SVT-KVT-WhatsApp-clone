@@ -10,5 +10,12 @@ public record ConversationDto(
 		Instant lastMessageAt,
 		UserSummaryDto otherParticipant,
 		int unreadCount,
-		String lastMessagePreview) {
+		String lastMessagePreview,
+		Long groupId,
+		String groupName,
+		String groupDescription,
+		String groupImagePath,
+		boolean currentUserIsGroupAdmin,
+		String inviteToken,
+		boolean inviteActive) {
 }

@@ -84,6 +84,15 @@
 .chat__title {
   display: grid;
   min-width: 0;
+  flex: 1;
+}
+
+.chat__settings {
+  color: #fff;
+  text-decoration: none;
+  font-size: 0.82rem;
+  opacity: 0.9;
+  flex-shrink: 0;
 }
 
 .chat__title strong {
@@ -132,9 +141,18 @@
   box-shadow: 0 1px 0.5px rgba(0, 0, 0, 0.08);
 }
 
-.bubble--mine {
-  align-self: flex-end;
-  background: var(--wa-outgoing);
+.bubble--system {
+  align-self: center;
+  background: rgba(255, 255, 255, 0.7);
+  box-shadow: none;
+  max-width: 90%;
+}
+
+.bubble__system {
+  margin: 0;
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--wa-muted);
 }
 
 .bubble p {
