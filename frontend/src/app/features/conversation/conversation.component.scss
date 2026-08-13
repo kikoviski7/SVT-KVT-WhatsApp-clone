@@ -43,6 +43,8 @@
   background: var(--wa-teal);
   font-size: 0.8rem;
   font-weight: 600;
+  object-fit: cover;
+  flex-shrink: 0;
 }
 
 .chat__title {

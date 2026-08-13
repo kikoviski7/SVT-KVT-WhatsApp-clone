@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ChatMessage, Conversation } from '../../core/models';
 import { ConversationApiService } from '../../core/conversation-api.service';
+import { mediaUrl } from '../../core/media-url';
 import { SessionService } from '../../core/session.service';
 
 @Component({
@@ -97,6 +98,10 @@ export class ConversationComponent implements OnInit, AfterViewChecked {
       return '?';
     }
     return `${other.firstName.charAt(0)}${other.lastName.charAt(0)}`.toUpperCase();
+  }
+
+  avatarUrl(): string | null {
+    return mediaUrl(this.conversation()?.otherParticipant?.profileImagePath);
   }
 
   private reloadMessages(): void {

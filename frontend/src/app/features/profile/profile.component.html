@@ -1,0 +1,75 @@
+<section class="profile">
+  <header class="profile__top">
+    <a routerLink="/" class="profile__back">← Chats</a>
+    <h1>Profile</h1>
+  </header>
+
+  <form class="profile__form" (ngSubmit)="save()">
+    <div class="profile__avatar-block">
+      @if (imagePreview()) {
+        <img class="profile__avatar" [src]="imagePreview()" alt="Profile" />
+      } @else {
+        <div class="profile__avatar profile__avatar--placeholder">?</div>
+      }
+      <label class="profile__file">
+        <span>Change photo</span>
+        <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" (change)="onFileSelected($event)" />
+      </label>
+    </div>
+
+    <label>
+      <span>Username</span>
+      <input [ngModel]="username" name="username" disabled />
+    </label>
+    <label>
+      <span>First name</span>
+      <input [(ngModel)]="firstName" name="firstName" required />
+    </label>
+    <label>
+      <span>Last name</span>
+      <input [(ngModel)]="lastName" name="lastName" required />
+    </label>
+    <label>
+      <span>Phone</span>
+      <input [(ngModel)]="phone" name="phone" required />
+    </label>
+    <label>
+      <span>Email</span>
+      <input [(ngModel)]="email" name="email" type="email" required />
+    </label>
+
+    @if (error()) {
+      <p class="profile__error">{{ error() }}</p>
+    }
+    @if (message()) {
+      <p class="profile__ok">{{ message() }}</p>
+    }
+
+    <button type="submit" [disabled]="loading()">Save</button>
+  </form>
+
+  <form class="profile__form profile__form--password" (ngSubmit)="changePassword()">
+    <h2>Change password</h2>
+    <label>
+      <span>Current password</span>
+      <input [(ngModel)]="currentPassword" name="currentPassword" type="password" required />
+    </label>
+    <label>
+      <span>New password</span>
+      <input [(ngModel)]="newPassword" name="newPassword" type="password" required minlength="6" />
+    </label>
+    <label>
+      <span>Confirm new password</span>
+      <input [(ngModel)]="confirmPassword" name="confirmPassword" type="password" required minlength="6" />
+    </label>
+
+    @if (passwordError()) {
+      <p class="profile__error">{{ passwordError() }}</p>
+    }
+    @if (passwordMessage()) {
+      <p class="profile__ok">{{ passwordMessage() }}</p>
+    }
+
+    <button type="submit" [disabled]="passwordLoading()">Update password</button>
+  </form>
+</section>

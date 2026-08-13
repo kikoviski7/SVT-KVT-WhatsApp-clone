@@ -1,0 +1,135 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+.profile {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  overflow: auto;
+}
+
+.profile__top {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  background: var(--wa-teal-dark);
+  color: #fff;
+}
+
+.profile__top h1 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.profile__back {
+  color: #fff;
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.profile__form {
+  width: min(100%, 26rem);
+  margin: 0 auto;
+  padding: 1.25rem 1rem 2rem;
+  display: grid;
+  gap: 0.7rem;
+}
+
+.profile__form--password {
+  padding-top: 0;
+  border-top: 1px solid var(--wa-border);
+}
+
+.profile__form h2 {
+  margin: 0.4rem 0 0;
+  font-size: 1.05rem;
+  color: var(--wa-teal-dark);
+}
+
+.profile__avatar-block {
+  display: grid;
+  justify-items: center;
+  gap: 0.65rem;
+  margin-bottom: 0.4rem;
+}
+
+.profile__avatar {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--wa-panel);
+}
+
+.profile__avatar--placeholder {
+  display: grid;
+  place-items: center;
+  color: var(--wa-muted);
+  font-size: 1.6rem;
+  font-weight: 600;
+}
+
+.profile__file {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.88rem;
+  color: var(--wa-teal-dark);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.profile__file input {
+  font-size: 0.82rem;
+  font-weight: 400;
+  color: var(--wa-muted);
+}
+
+label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.88rem;
+}
+
+input {
+  height: 34px;
+  border: 1px solid var(--wa-border);
+  border-radius: 8px;
+  padding: 0 0.7rem;
+}
+
+input:disabled {
+  background: var(--wa-panel);
+  color: var(--wa-muted);
+}
+
+button {
+  height: 38px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--wa-teal);
+  color: #fff;
+  cursor: pointer;
+  margin-top: 0.25rem;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.profile__error {
+  margin: 0;
+  color: var(--wa-danger);
+  font-size: 0.9rem;
+}
+
+.profile__ok {
+  margin: 0;
+  color: var(--wa-teal-dark);
+  font-size: 0.9rem;
+}

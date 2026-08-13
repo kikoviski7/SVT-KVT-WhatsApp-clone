@@ -2,6 +2,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Conversation } from '../../core/models';
 import { ConversationApiService } from '../../core/conversation-api.service';
+import { mediaUrl } from '../../core/media-url';
 import { SessionService } from '../../core/session.service';
 
 @Component({
@@ -44,6 +45,10 @@ export class ChatListComponent implements OnInit {
       return '?';
     }
     return `${other.firstName.charAt(0)}${other.lastName.charAt(0)}`.toUpperCase();
+  }
+
+  avatarUrl(conversation: Conversation): string | null {
+    return mediaUrl(conversation.otherParticipant?.profileImagePath);
   }
 
   formatTime(iso: string | null): string {

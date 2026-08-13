@@ -33,6 +33,13 @@ public class MailNotificationService {
 		send(toEmail, subject, body);
 	}
 
+	public void sendPasswordChanged(String toEmail, String firstName) {
+		String subject = "SitApp — password changed";
+		String body = "Hello " + firstName
+				+ ",\n\nYour SitApp password was changed successfully. If you did not do this, contact the system administrator.\n\nSitApp";
+		send(toEmail, subject, body);
+	}
+
 	private void send(String toEmail, String subject, String body) {
 		try {
 			SimpleMailMessage message = new SimpleMailMessage();

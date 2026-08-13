@@ -1,7 +1,11 @@
 <section class="chat">
   <header class="chat__top">
     <a class="chat__back" routerLink="/" aria-label="Back">‹</a>
-    <span class="chat__avatar">{{ initials() }}</span>
+    @if (avatarUrl(); as url) {
+      <img class="chat__avatar" [src]="url" alt="" />
+    } @else {
+      <span class="chat__avatar">{{ initials() }}</span>
+    }
     <div class="chat__title">
       <strong>{{ title() }}</strong>
       @if (conversation()?.otherParticipant; as other) {

@@ -25,7 +25,11 @@
     @for (user of results(); track user.id) {
       <li>
         <button type="button" class="wa__row" (click)="openConversation(user)">
-          <span class="wa__avatar">{{ initials(user) }}</span>
+          @if (avatarUrl(user); as url) {
+            <img class="wa__avatar" [src]="url" alt="" />
+          } @else {
+            <span class="wa__avatar">{{ initials(user) }}</span>
+          }
           <span class="wa__meta">
             <strong>{{ user.firstName }} {{ user.lastName }}</strong>
             <small>{{ user.username }} · {{ user.phone }}</small>

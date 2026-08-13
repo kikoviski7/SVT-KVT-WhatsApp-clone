@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { UserSummary } from '../../core/models';
 import { ConversationApiService } from '../../core/conversation-api.service';
+import { mediaUrl } from '../../core/media-url';
 import { SessionService } from '../../core/session.service';
 import { UserApiService } from '../../core/user-api.service';
 
@@ -63,5 +64,9 @@ export class UserSearchComponent implements OnInit {
 
   initials(user: UserSummary): string {
     return `${user.firstName.charAt(0)}${user.lastName.charAt(0)}`.toUpperCase();
+  }
+
+  avatarUrl(user: UserSummary): string | null {
+    return mediaUrl(user.profileImagePath);
   }
 }
