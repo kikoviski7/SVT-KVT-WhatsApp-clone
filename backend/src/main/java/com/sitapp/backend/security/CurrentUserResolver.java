@@ -9,14 +9,17 @@ import org.springframework.web.server.ResponseStatusException;
 import com.sitapp.backend.model.entity.User;
 import com.sitapp.backend.model.enums.RegistrationStatus;
 import com.sitapp.backend.repository.UserRepository;
+import com.sitapp.backend.service.AdminUserService;
 
 @Component
 public class CurrentUserResolver {
 
 	private final UserRepository userRepository;
+	private final AdminUserService adminUserService;
 
-	public CurrentUserResolver(UserRepository userRepository) {
+	public CurrentUserResolver(UserRepository userRepository, AdminUserService adminUserService) {
 		this.userRepository = userRepository;
+		this.adminUserService = adminUserService;
 	}
 
 	public User requireCurrentUser() {
@@ -28,9 +31,7 @@ public class CurrentUserResolver {
 		User user = userRepository.findById(principal.getUser().getId())
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Unknown user"));
 
-		if (user.isBlocked()) {
-			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "User is blocked");
-		}
+		adminUserService.ensureNotBlocked(user);
 		if (user.getRegistrationStatus() != RegistrationStatus.APPROVED) {
 			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "User registration is not approved");
 		}

@@ -6,6 +6,7 @@ import { ConversationComponent } from './features/conversation/conversation.comp
 import { LoginComponent } from './features/auth/login.component';
 import { RegisterComponent } from './features/auth/register.component';
 import { AdminRegistrationsComponent } from './features/admin/admin-registrations.component';
+import { AdminUsersComponent } from './features/admin/admin-users.component';
 import { ProfileComponent } from './features/profile/profile.component';
 import { StarredMessagesComponent } from './features/starred/starred-messages.component';
 
@@ -18,5 +19,6 @@ export const routes: Routes = [
   { path: 'search', component: UserSearchComponent, canActivate: [authGuard] },
   { path: 'conversations/:id', component: ConversationComponent, canActivate: [authGuard] },
   { path: 'admin/registrations', component: AdminRegistrationsComponent, canActivate: [adminGuard] },
+  { path: 'admin/users', component: AdminUsersComponent, canActivate: [adminGuard] },
   { path: '**', redirectTo: '' }
 ];

@@ -1,0 +1,51 @@
+<section class="wa">
+  <header class="wa__top">
+    <div class="wa__brand-row">
+      <a class="wa__back" routerLink="/" aria-label="Back">‹</a>
+      <div class="wa__brand">User accounts</div>
+    </div>
+  </header>
+
+  @if (error()) {
+    <p class="wa__error">{{ error() }}</p>
+  }
+  @if (info()) {
+    <p class="wa__info">{{ info() }}</p>
+  }
+
+  <ul class="wa__list">
+    @for (user of users(); track user.id) {
+      <li class="wa__item">
+        <div class="wa__meta">
+          <strong>{{ user.firstName }} {{ user.lastName }}</strong>
+          <small>{{ user.username }} · {{ user.email }}</small>
+          @if (user.blocked) {
+            <small class="wa__blocked">
+              Blocked {{ user.permanentBlock ? 'permanently' : 'until ' + formatDate(user.blockUntil) }}
+              · {{ user.blockReason }}
+              · since {{ formatDate(user.blockedAt) }}
+            </small>
+          }
+        </div>
+        <div class="wa__buttons">
+          @if (user.blocked) {
+            <button type="button" class="ok" (click)="unblock(user)">Unblock</button>
+          } @else if (selectedUserId === user.id) {
+            <div class="wa__block-form">
+              <input [(ngModel)]="blockReason" name="reason-{{ user.id }}" placeholder="Reason" />
+              <input type="date" [(ngModel)]="blockUntil" name="until-{{ user.id }}" title="Leave empty for permanent" />
+              <button type="button" class="no" (click)="confirmBlock()">Confirm</button>
+              <button type="button" class="muted" (click)="cancelBlock()">Cancel</button>
+            </div>
+          } @else {
+            <button type="button" class="no" (click)="startBlock(user)">Block</button>
+          }
+        </div>
+      </li>
+    } @empty {
+      @if (!loading()) {
+        <li class="wa__empty">No users</li>
+      }
+    }
+  </ul>
+</section>

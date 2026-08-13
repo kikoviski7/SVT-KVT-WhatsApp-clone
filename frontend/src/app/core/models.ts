@@ -22,6 +22,23 @@ export interface PendingRegistration {
   createdAt: string;
 }
 
+export interface AdminUser {
+  id: number;
+  username: string;
+  firstName: string;
+  lastName: string;
+  phone: string;
+  email: string;
+  role: 'USER' | 'SYSTEM_ADMIN';
+  registrationStatus: 'PENDING' | 'APPROVED' | 'REJECTED';
+  blocked: boolean;
+  permanentBlock: boolean;
+  blockReason: string | null;
+  blockedAt: string | null;
+  blockUntil: string | null;
+  lastActivityAt: string | null;
+}
+
 export interface Conversation {
   id: number;
   type: 'DIRECT' | 'GROUP';

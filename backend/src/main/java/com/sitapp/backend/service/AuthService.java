@@ -25,14 +25,17 @@ public class AuthService {
 	private final UserRepository userRepository;
 	private final PasswordEncoder passwordEncoder;
 	private final JwtService jwtService;
+	private final AdminUserService adminUserService;
 
 	public AuthService(
 			UserRepository userRepository,
 			PasswordEncoder passwordEncoder,
-			JwtService jwtService) {
+			JwtService jwtService,
+			AdminUserService adminUserService) {
 		this.userRepository = userRepository;
 		this.passwordEncoder = passwordEncoder;
 		this.jwtService = jwtService;
+		this.adminUserService = adminUserService;
 	}
 
 	@Transactional
@@ -72,9 +75,7 @@ public class AuthService {
 		if (!passwordEncoder.matches(request.password(), user.getPasswordHash())) {
 			throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid credentials");
 		}
-		if (user.isBlocked()) {
-			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "User is blocked");
-		}
+		adminUserService.ensureNotBlocked(user);
 		if (user.getRegistrationStatus() != RegistrationStatus.APPROVED) {
 			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Registration is not approved yet");
 		}

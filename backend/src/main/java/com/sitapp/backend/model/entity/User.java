@@ -64,6 +64,9 @@ public class User {
 
 	private Instant blockedAt;
 
+	/** Null means permanent block while blocked=true; otherwise temporary until this instant. */
+	private Instant blockUntil;
+
 	private Instant lastActivityAt;
 
 	@Column(nullable = false, updatable = false)
@@ -197,6 +200,14 @@ public class User {
 
 	public void setBlockedAt(Instant blockedAt) {
 		this.blockedAt = blockedAt;
+	}
+
+	public Instant getBlockUntil() {
+		return blockUntil;
+	}
+
+	public void setBlockUntil(Instant blockUntil) {
+		this.blockUntil = blockUntil;
 	}
 
 	public Instant getLastActivityAt() {
