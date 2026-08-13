@@ -26,6 +26,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
 	List<User> findByRegistrationStatusOrderByUsernameAsc(RegistrationStatus registrationStatus);
 
+	List<User> findByRegistrationStatusOrderByCreatedAtAsc(RegistrationStatus registrationStatus);
+
 	@Query("""
 			SELECT u FROM User u
 			WHERE u.id <> :currentUserId

@@ -2,6 +2,8 @@ package com.sitapp.backend.dto;
 
 import java.time.Instant;
 
+import com.sitapp.backend.model.enums.UserRole;
+
 public record UserSummaryDto(
 		Long id,
 		String username,
@@ -11,5 +13,6 @@ public record UserSummaryDto(
 		String email,
 		String profileImagePath,
 		String about,
-		Instant lastActivityAt) {
+		Instant lastActivityAt,
+		UserRole role) {
 }

@@ -17,6 +17,7 @@ public final class UserMapper {
 				user.getEmail(),
 				user.getProfileImagePath(),
 				user.getAbout(),
-				user.getLastActivityAt());
+				user.getLastActivityAt(),
+				user.getRole());
 	}
 }

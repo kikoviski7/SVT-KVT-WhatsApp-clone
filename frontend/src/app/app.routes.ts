@@ -1,10 +1,11 @@
 import { Routes } from '@angular/router';
-import { authGuard, guestGuard } from './core/auth.guard';
+import { authGuard, guestGuard, adminGuard } from './core/auth.guard';
 import { ChatListComponent } from './features/chat-list/chat-list.component';
 import { UserSearchComponent } from './features/user-search/user-search.component';
 import { ConversationComponent } from './features/conversation/conversation.component';
 import { LoginComponent } from './features/auth/login.component';
 import { RegisterComponent } from './features/auth/register.component';
+import { AdminRegistrationsComponent } from './features/admin/admin-registrations.component';
 
 export const routes: Routes = [
   { path: 'login', component: LoginComponent, canActivate: [guestGuard] },
@@ -12,5 +13,6 @@ export const routes: Routes = [
   { path: '', component: ChatListComponent, canActivate: [authGuard] },
   { path: 'search', component: UserSearchComponent, canActivate: [authGuard] },
   { path: 'conversations/:id', component: ConversationComponent, canActivate: [authGuard] },
+  { path: 'admin/registrations', component: AdminRegistrationsComponent, canActivate: [adminGuard] },
   { path: '**', redirectTo: '' }
 ];

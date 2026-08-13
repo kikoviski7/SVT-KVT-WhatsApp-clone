@@ -8,6 +8,18 @@ export interface UserSummary {
   profileImagePath: string | null;
   about: string | null;
   lastActivityAt: string | null;
+  role: 'USER' | 'SYSTEM_ADMIN';
+}
+
+export interface PendingRegistration {
+  id: number;
+  username: string;
+  firstName: string;
+  lastName: string;
+  phone: string;
+  email: string;
+  registrationStatus: 'PENDING' | 'APPROVED' | 'REJECTED';
+  createdAt: string;
 }
 
 export interface Conversation {

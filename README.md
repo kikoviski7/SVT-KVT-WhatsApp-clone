@@ -62,4 +62,11 @@ Health checks:
 | iva | password123 | USER |
 
 Open http://localhost:4200/login and sign in with a seeded user.  
-New registrations stay `PENDING` until admin approval (next grade-7 step).
+New registrations stay `PENDING` until an admin approves them under **Registrations**.
+
+### Admin registration flow (A1)
+
+1. Register a new user at `/register`.
+2. Login as `admin` / `admin123`.
+3. Open **Registrations**, approve or reject.
+4. Approved users can log in; an email is attempted via SMTP (`localhost:1025`, e.g. MailHog). If SMTP is down, the decision still succeeds and the message is written to backend logs.
