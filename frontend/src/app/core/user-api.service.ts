@@ -4,13 +4,33 @@ import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { UserSummary } from './models';
 
+export interface UserSearchFilters {
+  query?: string;
+  hasProfileImage?: boolean | null;
+  activeFrom?: string | null;
+  activeTo?: string | null;
+}
+
 @Injectable({ providedIn: 'root' })
 export class UserApiService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = `${environment.apiUrl}/users`;
 
-  search(query: string): Observable<UserSummary[]> {
-    const params = new HttpParams().set('q', query);
+  search(filters: UserSearchFilters): Observable<UserSummary[]> {
+    let params = new HttpParams();
+    const q = filters.query?.trim();
+    if (q) {
+      params = params.set('q', q);
+    }
+    if (filters.hasProfileImage === true || filters.hasProfileImage === false) {
+      params = params.set('hasProfileImage', String(filters.hasProfileImage));
+    }
+    if (filters.activeFrom) {
+      params = params.set('activeFrom', filters.activeFrom);
+    }
+    if (filters.activeTo) {
+      params = params.set('activeTo', filters.activeTo);
+    }
     return this.http.get<UserSummary[]>(`${this.baseUrl}/search`, { params });
   }
 

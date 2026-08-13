@@ -17,6 +17,25 @@
     <button type="button" (click)="search()" [disabled]="loading()">Search</button>
   </div>
 
+  <div class="wa__filters">
+    <label>
+      <span>Active from</span>
+      <input type="date" [(ngModel)]="activeFrom" name="activeFrom" />
+    </label>
+    <label>
+      <span>Active to</span>
+      <input type="date" [(ngModel)]="activeTo" name="activeTo" />
+    </label>
+    <label>
+      <span>Profile photo</span>
+      <select [(ngModel)]="hasProfileImage" name="hasProfileImage">
+        <option value="">Any</option>
+        <option value="true">With photo</option>
+        <option value="false">Without photo</option>
+      </select>
+    </label>
+  </div>
+
   @if (error()) {
     <p class="wa__error">{{ error() }}</p>
   }
@@ -33,12 +52,13 @@
           <span class="wa__meta">
             <strong>{{ user.firstName }} {{ user.lastName }}</strong>
             <small>{{ user.username }} · {{ user.phone }}</small>
+            <small>{{ formatActivity(user.lastActivityAt) }}</small>
           </span>
         </button>
       </li>
     } @empty {
       @if (!loading()) {
-        <li class="wa__empty">Search to start a chat</li>
+        <li class="wa__empty">Search or filter to find users</li>
       }
     }
   </ul>

@@ -1,5 +1,6 @@
 package com.sitapp.backend.repository;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -34,12 +35,25 @@ public interface UserRepository extends JpaRepository<User, Long> {
 			  AND u.registrationStatus = com.sitapp.backend.model.enums.RegistrationStatus.APPROVED
 			  AND u.blocked = false
 			  AND (
-			        LOWER(u.username) LIKE LOWER(CONCAT('%', :query, '%'))
+			        :query IS NULL OR :query = ''
+			     OR LOWER(u.username) LIKE LOWER(CONCAT('%', :query, '%'))
 			     OR LOWER(u.firstName) LIKE LOWER(CONCAT('%', :query, '%'))
 			     OR LOWER(u.lastName) LIKE LOWER(CONCAT('%', :query, '%'))
 			     OR u.phone LIKE CONCAT('%', :query, '%')
 			  )
+			  AND (
+			        :hasProfileImage IS NULL
+			     OR (:hasProfileImage = TRUE AND u.profileImagePath IS NOT NULL AND u.profileImagePath <> '')
+			     OR (:hasProfileImage = FALSE AND (u.profileImagePath IS NULL OR u.profileImagePath = ''))
+			  )
+			  AND (:activeFrom IS NULL OR (u.lastActivityAt IS NOT NULL AND u.lastActivityAt >= :activeFrom))
+			  AND (:activeTo IS NULL OR (u.lastActivityAt IS NOT NULL AND u.lastActivityAt <= :activeTo))
 			ORDER BY u.username ASC
 			""")
-	List<User> searchApprovedUsers(@Param("currentUserId") Long currentUserId, @Param("query") String query);
+	List<User> searchApprovedUsers(
+			@Param("currentUserId") Long currentUserId,
+			@Param("query") String query,
+			@Param("hasProfileImage") Boolean hasProfileImage,
+			@Param("activeFrom") Instant activeFrom,
+			@Param("activeTo") Instant activeTo);
 }

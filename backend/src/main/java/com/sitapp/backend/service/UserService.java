@@ -1,5 +1,6 @@
 package com.sitapp.backend.service;
 
+import java.time.Instant;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
@@ -37,13 +38,23 @@ public class UserService {
 	}
 
 	@Transactional(readOnly = true)
-	public List<UserSummaryDto> searchUsers(Long currentUserId, String query) {
+	public List<UserSummaryDto> searchUsers(
+			Long currentUserId,
+			String query,
+			Boolean hasProfileImage,
+			Instant activeFrom,
+			Instant activeTo) {
 		String trimmed = query == null ? "" : query.trim();
-		if (trimmed.length() < 1) {
-			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Search query must not be empty");
+		boolean hasFilters = hasProfileImage != null || activeFrom != null || activeTo != null;
+		if (trimmed.isEmpty() && !hasFilters) {
+			throw new ResponseStatusException(
+					HttpStatus.BAD_REQUEST,
+					"Provide a search query or at least one filter");
 		}
 
-		return userRepository.searchApprovedUsers(currentUserId, trimmed).stream()
+		return userRepository
+				.searchApprovedUsers(currentUserId, trimmed, hasProfileImage, activeFrom, activeTo)
+				.stream()
 				.map(UserMapper::toSummary)
 				.toList();
 	}

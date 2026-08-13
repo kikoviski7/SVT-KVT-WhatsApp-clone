@@ -25,6 +25,10 @@ export class UserSearchComponent implements OnInit {
   readonly currentUser = this.session.currentUser;
 
   query = '';
+  activeFrom = '';
+  activeTo = '';
+  /** '' | 'true' | 'false' */
+  hasProfileImage: '' | 'true' | 'false' = '';
 
   ngOnInit(): void {
     if (!this.session.isLoggedIn()) {
@@ -34,23 +38,35 @@ export class UserSearchComponent implements OnInit {
 
   search(): void {
     const q = this.query.trim();
-    if (!q) {
-      this.error.set('Type a name, username, or phone.');
+    const hasProfileImage =
+      this.hasProfileImage === '' ? null : this.hasProfileImage === 'true';
+    const activeFrom = this.toStartOfDayIso(this.activeFrom);
+    const activeTo = this.toEndOfDayIso(this.activeTo);
+
+    if (!q && hasProfileImage === null && !activeFrom && !activeTo) {
+      this.error.set('Type a search query or set at least one filter.');
       return;
     }
 
     this.loading.set(true);
     this.error.set(null);
-    this.userApi.search(q).subscribe({
-      next: (users) => {
-        this.results.set(users);
-        this.loading.set(false);
-      },
-      error: (err) => {
-        this.loading.set(false);
-        this.error.set(err?.error?.detail || err?.error?.message || 'Search failed.');
-      }
-    });
+    this.userApi
+      .search({
+        query: q,
+        hasProfileImage,
+        activeFrom,
+        activeTo
+      })
+      .subscribe({
+        next: (users) => {
+          this.results.set(users);
+          this.loading.set(false);
+        },
+        error: (err) => {
+          this.loading.set(false);
+          this.error.set(err?.error?.detail || err?.error?.message || 'Search failed.');
+        }
+      });
   }
 
   openConversation(user: UserSummary): void {
@@ -68,5 +84,32 @@ export class UserSearchComponent implements OnInit {
 
   avatarUrl(user: UserSummary): string | null {
     return mediaUrl(user.profileImagePath);
+  }
+
+  formatActivity(iso: string | null): string {
+    if (!iso) {
+      return 'No activity yet';
+    }
+    return `Active ${new Date(iso).toLocaleString([], {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    })}`;
+  }
+
+  private toStartOfDayIso(dateValue: string): string | null {
+    if (!dateValue) {
+      return null;
+    }
+    return `${dateValue}T00:00:00Z`;
+  }
+
+  private toEndOfDayIso(dateValue: string): string | null {
+    if (!dateValue) {
+      return null;
+    }
+    return `${dateValue}T23:59:59Z`;
   }
 }

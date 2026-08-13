@@ -1,7 +1,9 @@
 package com.sitapp.backend.controller;
 
+import java.time.Instant;
 import java.util.List;
 
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -35,9 +37,15 @@ public class UserController {
 	}
 
 	@GetMapping("/search")
-	public List<UserSummaryDto> searchUsers(@RequestParam("q") String query) {
+	public List<UserSummaryDto> searchUsers(
+			@RequestParam(value = "q", required = false) String query,
+			@RequestParam(value = "hasProfileImage", required = false) Boolean hasProfileImage,
+			@RequestParam(value = "activeFrom", required = false)
+			@DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant activeFrom,
+			@RequestParam(value = "activeTo", required = false)
+			@DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant activeTo) {
 		User currentUser = currentUserResolver.requireCurrentUser();
-		return userService.searchUsers(currentUser.getId(), query);
+		return userService.searchUsers(currentUser.getId(), query, hasProfileImage, activeFrom, activeTo);
 	}
 
 	@GetMapping
