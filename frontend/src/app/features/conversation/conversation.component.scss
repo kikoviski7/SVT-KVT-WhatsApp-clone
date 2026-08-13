@@ -108,12 +108,28 @@
   line-height: 1.35;
 }
 
-.bubble time {
-  display: block;
-  text-align: right;
+.bubble__meta {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: 0.15rem;
+}
+
+.bubble__meta time {
   font-size: 0.7rem;
   color: var(--wa-muted);
-  margin-top: 0.15rem;
+}
+
+.ticks {
+  font-size: 0.72rem;
+  letter-spacing: -0.12em;
+  color: var(--wa-muted);
+  line-height: 1;
+}
+
+.ticks--read {
+  color: #53bdeb;
 }
 
 .chat__composer {

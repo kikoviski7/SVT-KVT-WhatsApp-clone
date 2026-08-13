@@ -34,17 +34,18 @@ export class ConversationComponent implements OnInit, AfterViewChecked {
       return;
     }
 
-    if (this.session.currentUserId() == null) {
-      this.error.set('Select a user on the home screen first.');
+    if (!this.session.isLoggedIn()) {
+      this.error.set('Please sign in first.');
       return;
     }
 
     this.conversationApi.getById(this.conversationId).subscribe({
-      next: (conversation) => this.conversation.set(conversation),
+      next: (conversation) => {
+        this.conversation.set(conversation);
+        this.reloadMessages();
+      },
       error: (err) => this.error.set(err?.error?.detail || err?.error?.message || 'Failed to load chat.')
     });
-
-    this.reloadMessages();
   }
 
   ngAfterViewChecked(): void {

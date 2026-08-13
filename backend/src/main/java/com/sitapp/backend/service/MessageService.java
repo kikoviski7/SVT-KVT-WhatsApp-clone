@@ -1,7 +1,11 @@
 package com.sitapp.backend.service;
 
 import java.time.Instant;
+import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -42,11 +46,23 @@ public class MessageService {
 		this.messageDeliveryRepository = messageDeliveryRepository;
 	}
 
-	@Transactional(readOnly = true)
+	@Transactional
 	public List<MessageDto> listMessages(User currentUser, Long conversationId) {
 		requireParticipant(conversationId, currentUser.getId());
-		return messageRepository.findByConversationIdOrderBySentAtAsc(conversationId).stream()
-				.map(MessageMapper::toDto)
+
+		// Opening/loading the chat delivers messages to this recipient.
+		messageDeliveryRepository.markDeliveredForRecipientInConversation(currentUser.getId(), conversationId);
+
+		List<Message> messages = messageRepository.findByConversationIdOrderBySentAtAsc(conversationId);
+		Map<Long, DeliveryStatus> statusByMessageId = resolveDeliveryStatuses(messages);
+		return messages.stream()
+				.map(message -> {
+					DeliveryStatus status = null;
+					if (message.getSender() != null && message.getSender().getId().equals(currentUser.getId())) {
+						status = statusByMessageId.getOrDefault(message.getId(), DeliveryStatus.SENT);
+					}
+					return MessageMapper.toDto(message, status);
+				})
 				.toList();
 	}
 
@@ -82,7 +98,40 @@ public class MessageService {
 			messageDeliveryRepository.save(delivery);
 		}
 
-		return MessageMapper.toDto(message);
+		return MessageMapper.toDto(message, DeliveryStatus.SENT);
+	}
+
+	private Map<Long, DeliveryStatus> resolveDeliveryStatuses(List<Message> messages) {
+		List<Long> messageIds = messages.stream().map(Message::getId).toList();
+		if (messageIds.isEmpty()) {
+			return Map.of();
+		}
+
+		Map<Long, Set<DeliveryStatus>> statuses = new HashMap<>();
+		for (MessageDelivery delivery : messageDeliveryRepository.findByMessageIdIn(messageIds)) {
+			statuses
+					.computeIfAbsent(delivery.getMessage().getId(), id -> EnumSet.noneOf(DeliveryStatus.class))
+					.add(delivery.getStatus());
+		}
+
+		Map<Long, DeliveryStatus> result = new HashMap<>();
+		for (Map.Entry<Long, Set<DeliveryStatus>> entry : statuses.entrySet()) {
+			result.put(entry.getKey(), aggregateStatus(entry.getValue()));
+		}
+		return result;
+	}
+
+	private DeliveryStatus aggregateStatus(Set<DeliveryStatus> statuses) {
+		if (statuses.isEmpty()) {
+			return DeliveryStatus.SENT;
+		}
+		if (statuses.stream().allMatch(status -> status == DeliveryStatus.READ)) {
+			return DeliveryStatus.READ;
+		}
+		if (statuses.stream().allMatch(status -> status == DeliveryStatus.DELIVERED || status == DeliveryStatus.READ)) {
+			return DeliveryStatus.DELIVERED;
+		}
+		return DeliveryStatus.SENT;
 	}
 
 	private ConversationParticipant requireParticipant(Long conversationId, Long userId) {

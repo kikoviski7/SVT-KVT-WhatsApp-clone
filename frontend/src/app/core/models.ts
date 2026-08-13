@@ -41,4 +41,5 @@ export interface ChatMessage {
   type: 'TEXT' | 'VOICE' | 'SYSTEM';
   content: string | null;
   sentAt: string;
+  deliveryStatus: 'SENT' | 'DELIVERED' | 'READ' | null;
 }

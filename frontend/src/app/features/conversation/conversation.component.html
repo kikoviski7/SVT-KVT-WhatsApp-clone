@@ -18,7 +18,18 @@
     @for (message of messages(); track message.id) {
       <div class="bubble" [class.bubble--mine]="isMine(message)">
         <p>{{ message.content }}</p>
-        <time>{{ formatTime(message.sentAt) }}</time>
+        <div class="bubble__meta">
+          <time>{{ formatTime(message.sentAt) }}</time>
+          @if (isMine(message)) {
+            <span class="ticks" [class.ticks--read]="message.deliveryStatus === 'READ'">
+              @if (message.deliveryStatus === 'SENT') {
+                ✓
+              } @else {
+                ✓✓
+              }
+            </span>
+          }
+        </div>
       </div>
     } @empty {
       @if (!error()) {

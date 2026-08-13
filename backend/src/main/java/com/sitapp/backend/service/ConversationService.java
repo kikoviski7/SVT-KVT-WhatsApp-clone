@@ -18,6 +18,7 @@ import com.sitapp.backend.model.entity.User;
 import com.sitapp.backend.model.enums.ConversationType;
 import com.sitapp.backend.repository.ConversationParticipantRepository;
 import com.sitapp.backend.repository.ConversationRepository;
+import com.sitapp.backend.repository.MessageDeliveryRepository;
 import com.sitapp.backend.repository.MessageRepository;
 
 @Service
@@ -26,16 +27,19 @@ public class ConversationService {
 	private final ConversationRepository conversationRepository;
 	private final ConversationParticipantRepository participantRepository;
 	private final MessageRepository messageRepository;
+	private final MessageDeliveryRepository messageDeliveryRepository;
 	private final UserService userService;
 
 	public ConversationService(
 			ConversationRepository conversationRepository,
 			ConversationParticipantRepository participantRepository,
 			MessageRepository messageRepository,
+			MessageDeliveryRepository messageDeliveryRepository,
 			UserService userService) {
 		this.conversationRepository = conversationRepository;
 		this.participantRepository = participantRepository;
 		this.messageRepository = messageRepository;
+		this.messageDeliveryRepository = messageDeliveryRepository;
 		this.userService = userService;
 	}
 
@@ -82,6 +86,9 @@ public class ConversationService {
 		participant.setUnreadCount(0);
 		participant.setLastReadAt(Instant.now());
 		participantRepository.save(participant);
+		messageDeliveryRepository.markReadForRecipientInConversation(
+				participant.getUser().getId(),
+				participant.getConversation().getId());
 	}
 
 	private Conversation createDirectConversation(User currentUser, User otherUser) {
