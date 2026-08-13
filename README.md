@@ -12,7 +12,7 @@ Student: SR 56/2023
 
 ## Tech stack
 
-- **Backend:** Spring Boot 4.0.7, Java 21, Spring Security (JWT later), Spring Data JPA / Hibernate, MySQL
+- **Backend:** Spring Boot 4.0.7, Java 21, Spring Security + JWT, Spring Data JPA / Hibernate, MySQL
 - **Frontend:** Angular 19 (standalone components), TypeScript
 - **Media service:** Spring Boot 4.0.7 (skeleton for now)
 - **Database:** MySQL 8 via Hibernate `ddl-auto=update` (no Flyway/Liquibase)
@@ -61,4 +61,5 @@ Health checks:
 | marko | password123 | USER |
 | iva | password123 | USER |
 
-Until JWT login exists, the UI uses a temporary "current user" picker and sends `X-User-Id`.
+Open http://localhost:4200/login and sign in with a seeded user.  
+New registrations stay `PENDING` until admin approval (next grade-7 step).

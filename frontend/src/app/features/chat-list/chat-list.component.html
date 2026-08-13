@@ -1,15 +1,10 @@
 <section class="wa">
   <header class="wa__top">
     <div class="wa__brand">SitApp</div>
-    <label class="wa__who">
-      <span>You</span>
-      <select [(ngModel)]="selectedUserId" (ngModelChange)="onSelectCurrentUser()">
-        <option [ngValue]="null">Select…</option>
-        @for (user of seedUsers(); track user.id) {
-          <option [ngValue]="user.id">{{ user.firstName }} {{ user.lastName }}</option>
-        }
-      </select>
-    </label>
+    <div class="wa__actions">
+      <span class="wa__user">{{ currentUser()?.firstName }}</span>
+      <button type="button" class="wa__logout" (click)="logout()">Logout</button>
+    </div>
   </header>
 
   <div class="wa__toolbar">
@@ -41,13 +36,7 @@
       </li>
     } @empty {
       @if (!loading()) {
-        <li class="wa__empty">
-          @if (selectedUserId == null) {
-            Select who you are to see chats
-          } @else {
-            No chats yet — start one from New chat
-          }
-        </li>
+        <li class="wa__empty">No chats yet — start one from New chat</li>
       }
     }
   </ul>

@@ -1,28 +1,46 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, computed, signal } from '@angular/core';
+import { UserSummary } from './models';
 
-const STORAGE_KEY = 'sitapp.currentUserId';
+const TOKEN_KEY = 'sitapp.token';
+const USER_KEY = 'sitapp.user';
 
 @Injectable({ providedIn: 'root' })
 export class SessionService {
-  private readonly currentUserIdSignal = signal<number | null>(this.readStoredId());
+  private readonly tokenSignal = signal<string | null>(this.readToken());
+  private readonly userSignal = signal<UserSummary | null>(this.readUser());
 
-  readonly currentUserId = this.currentUserIdSignal.asReadonly();
+  readonly token = this.tokenSignal.asReadonly();
+  readonly currentUser = this.userSignal.asReadonly();
+  readonly currentUserId = computed(() => this.userSignal()?.id ?? null);
+  readonly isLoggedIn = computed(() => !!this.tokenSignal());
 
-  setCurrentUserId(userId: number | null): void {
-    this.currentUserIdSignal.set(userId);
-    if (userId == null) {
-      localStorage.removeItem(STORAGE_KEY);
-    } else {
-      localStorage.setItem(STORAGE_KEY, String(userId));
-    }
+  setSession(token: string, user: UserSummary): void {
+    this.tokenSignal.set(token);
+    this.userSignal.set(user);
+    localStorage.setItem(TOKEN_KEY, token);
+    localStorage.setItem(USER_KEY, JSON.stringify(user));
   }
 
-  private readStoredId(): number | null {
-    const raw = localStorage.getItem(STORAGE_KEY);
+  clearSession(): void {
+    this.tokenSignal.set(null);
+    this.userSignal.set(null);
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(USER_KEY);
+  }
+
+  private readToken(): string | null {
+    return localStorage.getItem(TOKEN_KEY);
+  }
+
+  private readUser(): UserSummary | null {
+    const raw = localStorage.getItem(USER_KEY);
     if (!raw) {
       return null;
     }
-    const parsed = Number(raw);
-    return Number.isFinite(parsed) ? parsed : null;
+    try {
+      return JSON.parse(raw) as UserSummary;
+    } catch {
+      return null;
+    }
   }
 }

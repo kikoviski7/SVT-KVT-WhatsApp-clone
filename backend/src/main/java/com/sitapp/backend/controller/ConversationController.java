@@ -13,8 +13,6 @@ import com.sitapp.backend.model.entity.User;
 import com.sitapp.backend.security.CurrentUserResolver;
 import com.sitapp.backend.service.ConversationService;
 
-import jakarta.servlet.http.HttpServletRequest;
-
 @RestController
 @RequestMapping("/api/conversations")
 public class ConversationController {
@@ -30,24 +28,20 @@ public class ConversationController {
 	}
 
 	@GetMapping
-	public List<ConversationDto> listConversations(HttpServletRequest request) {
-		User currentUser = currentUserResolver.requireCurrentUser(request);
+	public List<ConversationDto> listConversations() {
+		User currentUser = currentUserResolver.requireCurrentUser();
 		return conversationService.listConversations(currentUser);
 	}
 
 	@PostMapping("/direct/{otherUserId}")
-	public ConversationDto openOrGetDirectConversation(
-			@PathVariable Long otherUserId,
-			HttpServletRequest request) {
-		User currentUser = currentUserResolver.requireCurrentUser(request);
+	public ConversationDto openOrGetDirectConversation(@PathVariable Long otherUserId) {
+		User currentUser = currentUserResolver.requireCurrentUser();
 		return conversationService.openOrGetDirectConversation(currentUser, otherUserId);
 	}
 
 	@GetMapping("/{conversationId}")
-	public ConversationDto getConversation(
-			@PathVariable Long conversationId,
-			HttpServletRequest request) {
-		User currentUser = currentUserResolver.requireCurrentUser(request);
+	public ConversationDto getConversation(@PathVariable Long conversationId) {
+		User currentUser = currentUserResolver.requireCurrentUser();
 		return conversationService.getConversationForUser(currentUser, conversationId);
 	}
 }

@@ -1,0 +1,47 @@
+<section class="auth">
+  <div class="auth__card">
+    <h1>Create account</h1>
+    <p class="auth__subtitle">Admin must approve before login</p>
+
+    <form (ngSubmit)="submit()">
+      <label>
+        <span>Username</span>
+        <input [(ngModel)]="username" name="username" />
+      </label>
+      <label>
+        <span>Password</span>
+        <input [(ngModel)]="password" name="password" type="password" />
+      </label>
+      <label>
+        <span>First name</span>
+        <input [(ngModel)]="firstName" name="firstName" />
+      </label>
+      <label>
+        <span>Last name</span>
+        <input [(ngModel)]="lastName" name="lastName" />
+      </label>
+      <label>
+        <span>Phone</span>
+        <input [(ngModel)]="phone" name="phone" />
+      </label>
+      <label>
+        <span>Email</span>
+        <input [(ngModel)]="email" name="email" type="email" />
+      </label>
+
+      @if (error()) {
+        <p class="auth__error">{{ error() }}</p>
+      }
+      @if (message()) {
+        <p class="auth__ok">{{ message() }}</p>
+      }
+
+      <button type="submit" [disabled]="loading()">Register</button>
+    </form>
+
+    <p class="auth__footer">
+      Already have an account?
+      <a routerLink="/login">Sign in</a>
+    </p>
+  </div>
+</section>

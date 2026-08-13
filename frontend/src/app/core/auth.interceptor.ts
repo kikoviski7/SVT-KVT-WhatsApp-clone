@@ -2,18 +2,18 @@ import { HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { SessionService } from './session.service';
 
-export const currentUserInterceptor: HttpInterceptorFn = (req, next) => {
+export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const session = inject(SessionService);
-  const userId = session.currentUserId();
+  const token = session.token();
 
-  if (userId == null) {
+  if (!token) {
     return next(req);
   }
 
   return next(
     req.clone({
       setHeaders: {
-        'X-User-Id': String(userId)
+        Authorization: `Bearer ${token}`
       }
     })
   );

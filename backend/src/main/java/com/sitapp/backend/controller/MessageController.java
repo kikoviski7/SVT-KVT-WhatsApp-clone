@@ -15,7 +15,6 @@ import com.sitapp.backend.model.entity.User;
 import com.sitapp.backend.security.CurrentUserResolver;
 import com.sitapp.backend.service.MessageService;
 
-import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 
 @RestController
@@ -31,19 +30,16 @@ public class MessageController {
 	}
 
 	@GetMapping
-	public List<MessageDto> listMessages(
-			@PathVariable Long conversationId,
-			HttpServletRequest request) {
-		User currentUser = currentUserResolver.requireCurrentUser(request);
+	public List<MessageDto> listMessages(@PathVariable Long conversationId) {
+		User currentUser = currentUserResolver.requireCurrentUser();
 		return messageService.listMessages(currentUser, conversationId);
 	}
 
 	@PostMapping
 	public MessageDto sendMessage(
 			@PathVariable Long conversationId,
-			@Valid @RequestBody SendMessageRequest body,
-			HttpServletRequest request) {
-		User currentUser = currentUserResolver.requireCurrentUser(request);
+			@Valid @RequestBody SendMessageRequest body) {
+		User currentUser = currentUserResolver.requireCurrentUser();
 		return messageService.sendTextMessage(currentUser, conversationId, body);
 	}
 }

@@ -1,0 +1,82 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+.auth {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: var(--wa-teal-dark);
+}
+
+.auth__card {
+  width: min(100%, 22rem);
+  background: #fff;
+  border-radius: 10px;
+  padding: 1.4rem 1.25rem 1.2rem;
+}
+
+.auth__card h1 {
+  margin: 0;
+  text-align: center;
+  color: var(--wa-teal-dark);
+}
+
+.auth__subtitle {
+  margin: 0.35rem 0 1.1rem;
+  text-align: center;
+  color: var(--wa-muted);
+}
+
+form {
+  display: grid;
+  gap: 0.75rem;
+}
+
+label {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.9rem;
+}
+
+input {
+  height: 36px;
+  border: 1px solid var(--wa-border);
+  border-radius: 8px;
+  padding: 0 0.7rem;
+}
+
+button {
+  height: 38px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--wa-teal);
+  color: #fff;
+  cursor: pointer;
+  margin-top: 0.25rem;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.auth__error {
+  margin: 0;
+  color: var(--wa-danger);
+  font-size: 0.9rem;
+}
+
+.auth__footer {
+  margin: 1rem 0 0;
+  text-align: center;
+  color: var(--wa-muted);
+  font-size: 0.9rem;
+}
+
+.auth__footer a {
+  color: var(--wa-teal-dark);
+  font-weight: 600;
+}

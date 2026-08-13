@@ -25,6 +25,27 @@
   letter-spacing: 0.02em;
 }
 
+.wa__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.wa__user {
+  font-size: 0.85rem;
+  opacity: 0.9;
+}
+
+.wa__logout {
+  border: 0;
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  border-radius: 6px;
+  padding: 0.3rem 0.55rem;
+  cursor: pointer;
+  font-size: 0.82rem;
+}
+
 .wa__who {
   display: flex;
   align-items: center;

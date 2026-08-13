@@ -1,0 +1,28 @@
+<section class="auth">
+  <div class="auth__card">
+    <h1>SitApp</h1>
+    <p class="auth__subtitle">Sign in to continue</p>
+
+    <form (ngSubmit)="submit()">
+      <label>
+        <span>Username</span>
+        <input [(ngModel)]="username" name="username" autocomplete="username" />
+      </label>
+      <label>
+        <span>Password</span>
+        <input [(ngModel)]="password" name="password" type="password" autocomplete="current-password" />
+      </label>
+
+      @if (error()) {
+        <p class="auth__error">{{ error() }}</p>
+      }
+
+      <button type="submit" [disabled]="loading()">Sign in</button>
+    </form>
+
+    <p class="auth__footer">
+      No account?
+      <a routerLink="/register">Register</a>
+    </p>
+  </div>
+</section>

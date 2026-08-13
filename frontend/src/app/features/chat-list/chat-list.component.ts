@@ -1,15 +1,12 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { HttpClient } from '@angular/common/http';
-import { environment } from '../../../environments/environment';
-import { Conversation, UserSummary } from '../../core/models';
+import { Conversation } from '../../core/models';
 import { ConversationApiService } from '../../core/conversation-api.service';
 import { SessionService } from '../../core/session.service';
 
 @Component({
   selector: 'app-chat-list',
-  imports: [FormsModule, RouterLink],
+  imports: [RouterLink],
   templateUrl: './chat-list.component.html',
   styleUrl: './chat-list.component.scss'
 })
@@ -17,34 +14,19 @@ export class ChatListComponent implements OnInit {
   private readonly conversationApi = inject(ConversationApiService);
   private readonly session = inject(SessionService);
   private readonly router = inject(Router);
-  private readonly http = inject(HttpClient);
 
-  readonly seedUsers = signal<UserSummary[]>([]);
   readonly conversations = signal<Conversation[]>([]);
   readonly error = signal<string | null>(null);
   readonly loading = signal(false);
-
-  selectedUserId: number | null = this.session.currentUserId();
+  readonly currentUser = this.session.currentUser;
 
   ngOnInit(): void {
-    this.http.get<UserSummary[]>(`${environment.apiUrl}/dev/approved-users`).subscribe({
-      next: (users) => this.seedUsers.set(users),
-      error: () => this.error.set('Backend is not running.')
-    });
-
-    if (this.selectedUserId != null) {
-      this.loadConversations();
-    }
+    this.loadConversations();
   }
 
-  onSelectCurrentUser(): void {
-    this.session.setCurrentUserId(this.selectedUserId);
-    this.error.set(null);
-    if (this.selectedUserId == null) {
-      this.conversations.set([]);
-      return;
-    }
-    this.loadConversations();
+  logout(): void {
+    this.session.clearSession();
+    void this.router.navigate(['/login']);
   }
 
   openConversation(conversation: Conversation): void {

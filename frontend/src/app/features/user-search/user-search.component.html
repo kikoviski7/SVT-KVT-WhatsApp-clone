@@ -4,15 +4,7 @@
       <a class="wa__back" routerLink="/" aria-label="Back">‹</a>
       <div class="wa__brand">New chat</div>
     </div>
-    <label class="wa__who">
-      <span>You</span>
-      <select [(ngModel)]="selectedUserId" (ngModelChange)="onSelectCurrentUser()">
-        <option [ngValue]="null">Select…</option>
-        @for (user of seedUsers(); track user.id) {
-          <option [ngValue]="user.id">{{ user.firstName }} {{ user.lastName }}</option>
-        }
-      </select>
-    </label>
+    <span class="wa__user">{{ currentUser()?.firstName }}</span>
   </header>
 
   <div class="wa__search">
