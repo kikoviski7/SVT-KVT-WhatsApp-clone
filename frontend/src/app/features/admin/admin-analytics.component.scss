@@ -109,6 +109,39 @@
   padding: 0 0.85rem 1rem;
 }
 
+.wa__charts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  padding: 0 0.85rem 1.25rem;
+}
+
+.wa__chart-card {
+  border: 1px solid var(--wa-border);
+  border-radius: 8px;
+  padding: 0.7rem 0.75rem 0.85rem;
+  background: #fff;
+}
+
+.wa__chart-card--narrow {
+  max-width: 22rem;
+}
+
+.wa__chart-card h2 {
+  margin: 0 0 0.45rem;
+  font-size: 0.95rem;
+  color: var(--wa-teal-dark);
+}
+
+.wa__chart {
+  position: relative;
+  height: 240px;
+}
+
+.wa__chart--doughnut {
+  height: 220px;
+}
+
 .wa__columns h2 {
   margin: 0 0 0.45rem;
   font-size: 0.95rem;
@@ -144,7 +177,12 @@
 @media (max-width: 800px) {
   .wa__filters,
   .wa__stats,
-  .wa__columns {
+  .wa__columns,
+  .wa__charts {
     grid-template-columns: 1fr;
+  }
+
+  .wa__chart-card--narrow {
+    max-width: none;
   }
 }

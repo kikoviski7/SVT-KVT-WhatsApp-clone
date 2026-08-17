@@ -41,49 +41,36 @@
       <div><strong>{{ overview.groupsCreated }}</strong><span>Groups created</span></div>
     </div>
 
-    <div class="wa__columns">
-      <section>
-        <h2>Top users</h2>
-        <ul>
-          @for (item of overview.topUsers; track item.id) {
-            <li><span>{{ item.name }}</span><strong>{{ item.count }}</strong></li>
-          } @empty {
-            <li class="wa__empty">No data</li>
-          }
-        </ul>
-      </section>
-      <section>
-        <h2>Top groups</h2>
-        <ul>
-          @for (item of overview.topGroups; track item.id) {
-            <li><span>{{ item.name }}</span><strong>{{ item.count }}</strong></li>
-          } @empty {
-            <li class="wa__empty">No data</li>
-          }
-        </ul>
-      </section>
-    </div>
-
-    <div class="wa__columns">
-      <section>
+    <div class="wa__charts">
+      <section class="wa__chart-card">
         <h2>Messages by period</h2>
-        <ul>
-          @for (item of overview.messageSeries; track item.period) {
-            <li><span>{{ item.period }}</span><strong>{{ item.count }}</strong></li>
-          } @empty {
-            <li class="wa__empty">No data</li>
-          }
-        </ul>
+        <div class="wa__chart">
+          <canvas #messagesChart></canvas>
+        </div>
       </section>
-      <section>
+      <section class="wa__chart-card">
         <h2>Active users by period</h2>
-        <ul>
-          @for (item of overview.activeUserSeries; track item.period) {
-            <li><span>{{ item.period }}</span><strong>{{ item.count }}</strong></li>
-          } @empty {
-            <li class="wa__empty">No data</li>
-          }
-        </ul>
+        <div class="wa__chart">
+          <canvas #activeUsersChart></canvas>
+        </div>
+      </section>
+      <section class="wa__chart-card">
+        <h2>Top users</h2>
+        <div class="wa__chart">
+          <canvas #topUsersChart></canvas>
+        </div>
+      </section>
+      <section class="wa__chart-card">
+        <h2>Top groups</h2>
+        <div class="wa__chart">
+          <canvas #topGroupsChart></canvas>
+        </div>
+      </section>
+      <section class="wa__chart-card wa__chart-card--narrow">
+        <h2>Text vs voice</h2>
+        <div class="wa__chart wa__chart--doughnut">
+          <canvas #messageTypeChart></canvas>
+        </div>
       </section>
     </div>
   }
