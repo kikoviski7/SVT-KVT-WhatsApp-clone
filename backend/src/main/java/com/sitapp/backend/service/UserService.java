@@ -98,6 +98,8 @@ public class UserService {
 		currentUser.setLastName(request.lastName().trim());
 		currentUser.setPhone(phone);
 		currentUser.setEmail(email);
+		String about = request.about() == null ? "" : request.about().trim();
+		currentUser.setAbout(about.isEmpty() ? "Hey there! I am using SitApp." : about);
 
 		String storedPath = fileStorageService.storeProfileImage(profileImage);
 		if (storedPath != null) {

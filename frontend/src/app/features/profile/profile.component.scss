@@ -102,6 +102,15 @@ input {
   padding: 0 0.7rem;
 }
 
+textarea {
+  min-height: 72px;
+  border: 1px solid var(--wa-border);
+  border-radius: 8px;
+  padding: 0.55rem 0.7rem;
+  resize: vertical;
+  font: inherit;
+}
+
 input:disabled {
   background: var(--wa-panel);
   color: var(--wa-muted);

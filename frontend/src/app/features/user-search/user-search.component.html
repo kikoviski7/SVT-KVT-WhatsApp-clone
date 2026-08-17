@@ -51,6 +51,7 @@
           }
           <span class="wa__meta">
             <strong>{{ user.firstName }} {{ user.lastName }}</strong>
+            <small>{{ user.about || 'Hey there! I am using SitApp.' }}</small>
             <small>{{ user.username }} · {{ user.phone }}</small>
             <small>{{ formatActivity(user.lastActivityAt) }}</small>
           </span>

@@ -37,6 +37,16 @@
       <span>Email</span>
       <input [(ngModel)]="email" name="email" type="email" required />
     </label>
+    <label>
+      <span>About</span>
+      <textarea
+        [(ngModel)]="about"
+        name="about"
+        rows="3"
+        maxlength="255"
+        placeholder="Hey there! I am using SitApp."
+      ></textarea>
+    </label>
 
     @if (error()) {
       <p class="profile__error">{{ error() }}</p>

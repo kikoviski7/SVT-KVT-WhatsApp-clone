@@ -29,6 +29,7 @@ export class ProfileComponent implements OnInit {
   phone = '';
   email = '';
   username = '';
+  about = '';
   selectedFile: File | null = null;
 
   currentPassword = '';
@@ -74,7 +75,8 @@ export class ProfileComponent implements OnInit {
           firstName: this.firstName.trim(),
           lastName: this.lastName.trim(),
           phone: this.phone.trim(),
-          email: this.email.trim()
+          email: this.email.trim(),
+          about: this.about.trim()
         },
         this.selectedFile
       )
@@ -130,6 +132,7 @@ export class ProfileComponent implements OnInit {
     lastName: string;
     phone: string;
     email: string;
+    about: string | null;
     profileImagePath: string | null;
   }): void {
     this.username = user.username;
@@ -137,6 +140,7 @@ export class ProfileComponent implements OnInit {
     this.lastName = user.lastName;
     this.phone = user.phone;
     this.email = user.email;
+    this.about = user.about || 'Hey there! I am using SitApp.';
     this.imagePreview.set(mediaUrl(user.profileImagePath));
   }
 }

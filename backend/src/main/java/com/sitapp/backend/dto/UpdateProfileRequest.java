@@ -8,5 +8,6 @@ public record UpdateProfileRequest(
 		@NotBlank @Size(max = 100) String firstName,
 		@NotBlank @Size(max = 100) String lastName,
 		@NotBlank @Size(max = 30) String phone,
-		@NotBlank @Email @Size(max = 255) String email) {
+		@NotBlank @Email @Size(max = 255) String email,
+		@Size(max = 255) String about) {
 }
