@@ -2,6 +2,7 @@ package com.sitapp.backend.controller;
 
 import java.util.List;
 
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -10,7 +11,9 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.sitapp.backend.dto.ForwardMessageRequest;
 import com.sitapp.backend.dto.MessageDto;
@@ -48,6 +51,15 @@ public class MessageController {
 			@Valid @RequestBody SendMessageRequest body) {
 		User currentUser = currentUserResolver.requireCurrentUser();
 		return messageService.sendTextMessage(currentUser, conversationId, body);
+	}
+
+	@PostMapping(path = "/voice", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+	public MessageDto sendVoiceMessage(
+			@PathVariable Long conversationId,
+			@RequestPart("file") MultipartFile file,
+			@RequestParam(value = "durationMs", required = false) Integer durationMs) {
+		User currentUser = currentUserResolver.requireCurrentUser();
+		return messageService.sendVoiceMessage(currentUser, conversationId, file, durationMs);
 	}
 
 	@PostMapping("/{messageId}/forward")

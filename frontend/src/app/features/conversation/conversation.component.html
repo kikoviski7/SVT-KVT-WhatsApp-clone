@@ -49,10 +49,23 @@
         @if (message.replyToMessageId) {
           <div class="bubble__reply">
             <strong>{{ message.replyToSenderName || 'Message' }}</strong>
-            <span>{{ message.replyToContent }}</span>
+            <span>{{ message.replyToContent || (message.type === 'VOICE' ? 'Voice message' : '') }}</span>
           </div>
         }
-        <p>{{ message.content }}</p>
+        @if (message.type === 'VOICE') {
+          <div class="bubble__voice">
+            @if (message.voiceUrl) {
+              <audio controls [src]="message.voiceUrl" preload="metadata"></audio>
+            } @else {
+              <span>Voice message</span>
+            }
+            @if (message.voiceDurationMs) {
+              <small>{{ formatDuration(message.voiceDurationMs) }}</small>
+            }
+          </div>
+        } @else {
+          <p>{{ message.content }}</p>
+        }
         @if (message.reactions.length) {
           <div class="bubble__reactions">
             @for (reaction of message.reactions; track reaction.emoji) {
@@ -123,13 +136,23 @@
   }
 
   <form class="chat__composer" (ngSubmit)="send()">
+    <button
+      type="button"
+      class="chat__mic"
+      [class.chat__mic--recording]="recording()"
+      (click)="toggleRecording()"
+      [disabled]="sending()"
+    >
+      {{ recording() ? 'Stop' : 'Mic' }}
+    </button>
     <input
       type="text"
       [(ngModel)]="draft"
       name="draft"
       placeholder="Type a message"
       autocomplete="off"
+      [disabled]="recording()"
     />
-    <button type="submit" [disabled]="sending() || !draft.trim()">Send</button>
+    <button type="submit" [disabled]="sending() || recording() || !draft.trim()">Send</button>
   </form>
 </section>

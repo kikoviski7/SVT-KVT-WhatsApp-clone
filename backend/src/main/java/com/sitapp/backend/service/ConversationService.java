@@ -19,6 +19,7 @@ import com.sitapp.backend.model.entity.Message;
 import com.sitapp.backend.model.entity.User;
 import com.sitapp.backend.model.enums.ConversationType;
 import com.sitapp.backend.model.enums.GroupMemberRole;
+import com.sitapp.backend.model.enums.MessageType;
 import com.sitapp.backend.repository.ConversationParticipantRepository;
 import com.sitapp.backend.repository.ConversationRepository;
 import com.sitapp.backend.repository.GroupChatRepository;
@@ -150,7 +151,15 @@ public class ConversationService {
 			User currentUser,
 			ConversationParticipant currentParticipant) {
 		String preview = messageRepository.findFirstByConversationIdOrderBySentAtDesc(conversation.getId())
-				.map(Message::getContent)
+				.map(message -> {
+					if (message.getType() == MessageType.VOICE) {
+						return "Voice message";
+					}
+					if (message.getType() == MessageType.SYSTEM) {
+						return message.getContent();
+					}
+					return message.getContent();
+				})
 				.orElse(null);
 
 		if (conversation.getType() == ConversationType.GROUP) {

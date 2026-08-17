@@ -23,5 +23,9 @@ public record MessageDto(
 		boolean forwarded,
 		Long forwardedFromMessageId,
 		List<ReactionCountDto> reactions,
-		boolean starred) {
+		boolean starred,
+		String voiceMediaId,
+		Integer voiceDurationMs,
+		String voiceContentType,
+		String voiceUrl) {
 }

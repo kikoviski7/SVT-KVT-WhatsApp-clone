@@ -167,6 +167,21 @@
   line-height: 1.35;
 }
 
+.bubble__voice {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.bubble__voice audio {
+  width: min(100%, 16rem);
+  height: 2rem;
+}
+
+.bubble__voice small {
+  color: var(--wa-muted);
+  font-size: 0.72rem;
+}
+
 .bubble__forwarded {
   font-size: 0.72rem;
   font-style: italic;
@@ -361,4 +376,12 @@
 .chat__composer button:disabled {
   opacity: 0.5;
   cursor: default;
+}
+
+.chat__mic {
+  background: #54656f !important;
+}
+
+.chat__mic--recording {
+  background: var(--wa-danger) !important;
 }

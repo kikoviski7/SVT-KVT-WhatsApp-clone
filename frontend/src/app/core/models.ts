@@ -126,6 +126,10 @@ export interface ChatMessage {
   forwardedFromMessageId: number | null;
   reactions: ReactionCount[];
   starred: boolean;
+  voiceMediaId: string | null;
+  voiceDurationMs: number | null;
+  voiceContentType: string | null;
+  voiceUrl: string | null;
 }
 
 export interface StarredMessageItem {

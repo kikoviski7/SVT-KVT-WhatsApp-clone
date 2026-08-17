@@ -33,6 +33,7 @@ public class SecurityConfig {
 						.requestMatchers("/api/health").permitAll()
 						.requestMatchers("/api/auth/register", "/api/auth/login").permitAll()
 						.requestMatchers(HttpMethod.GET, "/api/media/**").permitAll()
+						.requestMatchers("/ws/**").permitAll()
 						.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 						.anyRequest().authenticated())
 				.addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);

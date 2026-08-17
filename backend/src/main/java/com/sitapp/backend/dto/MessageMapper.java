@@ -15,6 +15,15 @@ public final class MessageMapper {
 			DeliveryStatus deliveryStatus,
 			List<ReactionCountDto> reactions,
 			boolean starred) {
+		return toDto(message, deliveryStatus, reactions, starred, null);
+	}
+
+	public static MessageDto toDto(
+			Message message,
+			DeliveryStatus deliveryStatus,
+			List<ReactionCountDto> reactions,
+			boolean starred,
+			String voiceUrl) {
 		Message replyTo = message.getReplyTo();
 		Message forwardedFrom = message.getForwardedFrom();
 		return new MessageDto(
@@ -36,6 +45,10 @@ public final class MessageMapper {
 				forwardedFrom != null,
 				forwardedFrom == null ? null : forwardedFrom.getId(),
 				reactions == null ? List.of() : reactions,
-				starred);
+				starred,
+				message.getVoiceMediaId(),
+				message.getVoiceDurationMs(),
+				message.getVoiceContentType(),
+				voiceUrl);
 	}
 }

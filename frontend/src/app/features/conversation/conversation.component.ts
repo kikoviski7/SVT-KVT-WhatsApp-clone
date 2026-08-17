@@ -7,6 +7,7 @@ import { ChatMessage, Conversation } from '../../core/models';
 import { ConversationApiService } from '../../core/conversation-api.service';
 import { mediaUrl } from '../../core/media-url';
 import { POLL_INTERVAL_MS } from '../../core/polling';
+import { RealtimeService } from '../../core/realtime.service';
 import { SessionService } from '../../core/session.service';
 
 @Component({
@@ -22,12 +23,14 @@ export class ConversationComponent implements OnInit, AfterViewChecked {
   private readonly conversationApi = inject(ConversationApiService);
   private readonly session = inject(SessionService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly realtime = inject(RealtimeService);
 
   readonly conversation = signal<Conversation | null>(null);
   readonly messages = signal<ChatMessage[]>([]);
   readonly otherChats = signal<Conversation[]>([]);
   readonly error = signal<string | null>(null);
   readonly sending = signal(false);
+  readonly recording = signal(false);
   readonly replyTo = signal<ChatMessage | null>(null);
   readonly forwardingMessage = signal<ChatMessage | null>(null);
 
@@ -37,6 +40,9 @@ export class ConversationComponent implements OnInit, AfterViewChecked {
   messageQuery = '';
   private shouldStickToBottom = true;
   private conversationId = 0;
+  private mediaRecorder: MediaRecorder | null = null;
+  private recordedChunks: BlobPart[] = [];
+  private recordStartedAt = 0;
 
   ngOnInit(): void {
     this.conversationId = Number(this.route.snapshot.paramMap.get('id'));
@@ -64,7 +70,13 @@ export class ConversationComponent implements OnInit, AfterViewChecked {
       }
     });
 
-    interval(POLL_INTERVAL_MS)
+    this.realtime
+      .watchConversation(this.conversationId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((message) => this.onRealtimeMessage(message));
+
+    // Fallback while WebSocket reconnects
+    interval(POLL_INTERVAL_MS * 5)
       .pipe(
         filter(() => typeof document === 'undefined' || document.visibilityState === 'visible'),
         takeUntilDestroyed(this.destroyRef)
@@ -94,6 +106,62 @@ export class ConversationComponent implements OnInit, AfterViewChecked {
   formatTime(iso: string): string {
     const date = new Date(iso);
     return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  }
+
+  formatDuration(ms: number): string {
+    const totalSec = Math.max(0, Math.round(ms / 1000));
+    const minutes = Math.floor(totalSec / 60);
+    const seconds = totalSec % 60;
+    return `${minutes}:${seconds.toString().padStart(2, '0')}`;
+  }
+
+  toggleRecording(): void {
+    if (this.recording()) {
+      this.mediaRecorder?.stop();
+      return;
+    }
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+      this.error.set('Voice recording is not supported in this browser.');
+      return;
+    }
+    void navigator.mediaDevices
+      .getUserMedia({ audio: true })
+      .then((stream) => {
+        this.recordedChunks = [];
+        const mimeType = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
+          ? 'audio/webm;codecs=opus'
+          : MediaRecorder.isTypeSupported('audio/webm')
+            ? 'audio/webm'
+            : '';
+        this.mediaRecorder = mimeType
+          ? new MediaRecorder(stream, { mimeType })
+          : new MediaRecorder(stream);
+        this.mediaRecorder.ondataavailable = (event) => {
+          if (event.data.size > 0) {
+            this.recordedChunks.push(event.data);
+          }
+        };
+        this.mediaRecorder.onstop = () => {
+          stream.getTracks().forEach((track) => track.stop());
+          this.recording.set(false);
+          const durationMs = Date.now() - this.recordStartedAt;
+          const blobType = this.mediaRecorder?.mimeType || 'audio/webm';
+          const blob = new Blob(this.recordedChunks, { type: blobType });
+          this.mediaRecorder = null;
+          this.recordedChunks = [];
+          if (blob.size === 0) {
+            this.error.set('Recording was empty.');
+            return;
+          }
+          this.uploadVoice(blob, durationMs);
+        };
+        this.recordStartedAt = Date.now();
+        this.recording.set(true);
+        this.mediaRecorder.start();
+      })
+      .catch(() => {
+        this.error.set('Microphone permission is required for voice messages.');
+      });
   }
 
   searchMessages(): void {
@@ -178,7 +246,7 @@ export class ConversationComponent implements OnInit, AfterViewChecked {
 
   send(): void {
     const content = this.draft.trim();
-    if (!content || this.sending()) {
+    if (!content || this.sending() || this.recording()) {
       return;
     }
 
@@ -200,6 +268,26 @@ export class ConversationComponent implements OnInit, AfterViewChecked {
       error: (err) => {
         this.sending.set(false);
         this.error.set(err?.error?.detail || err?.error?.message || 'Could not send message.');
+      }
+    });
+  }
+
+  private uploadVoice(blob: Blob, durationMs: number): void {
+    this.sending.set(true);
+    this.error.set(null);
+    this.conversationApi.sendVoiceMessage(this.conversationId, blob, durationMs).subscribe({
+      next: (message) => {
+        if (!this.messageQuery.trim()) {
+          this.messages.update((list) => [...list, message]);
+        } else {
+          this.reloadMessages(false);
+        }
+        this.sending.set(false);
+        this.shouldStickToBottom = true;
+      },
+      error: (err) => {
+        this.sending.set(false);
+        this.error.set(err?.error?.detail || err?.error?.message || 'Could not send voice message.');
       }
     });
   }
@@ -231,6 +319,21 @@ export class ConversationComponent implements OnInit, AfterViewChecked {
       return mediaUrl(conversation.groupImagePath);
     }
     return mediaUrl(conversation?.otherParticipant?.profileImagePath);
+  }
+
+  private onRealtimeMessage(message: ChatMessage): void {
+    if (this.messageQuery.trim()) {
+      return;
+    }
+    this.messages.update((list) => {
+      if (list.some((m) => m.id === message.id)) {
+        return list.map((m) => (m.id === message.id ? message : m));
+      }
+      return [...list, message];
+    });
+    if (this.isNearBottom()) {
+      this.shouldStickToBottom = true;
+    }
   }
 
   private replaceMessage(updated: ChatMessage): void {

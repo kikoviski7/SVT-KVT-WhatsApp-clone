@@ -14,7 +14,8 @@ Student: SR 56/2023
 
 - **Backend:** Spring Boot 4.0.7, Java 21, Spring Security + JWT, Spring Data JPA / Hibernate, MySQL
 - **Frontend:** Angular 19 (standalone components), TypeScript
-- **Media service:** Spring Boot 4.0.7 (skeleton for now)
+- **Realtime:** WebSocket + STOMP/SockJS on `/ws` (polling kept as fallback)
+- **Media service:** Spring Boot 4.0.7 voice storage API (port 8081)
 - **Database:** MySQL 8 via Hibernate `ddl-auto=update` (no Flyway/Liquibase)
 
 ## Prerequisites (when you need them)

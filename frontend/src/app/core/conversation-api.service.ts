@@ -49,6 +49,18 @@ export class ConversationApiService {
     });
   }
 
+  sendVoiceMessage(
+    conversationId: number,
+    file: Blob,
+    durationMs: number,
+    filename = 'voice.webm'
+  ): Observable<ChatMessage> {
+    const formData = new FormData();
+    formData.append('file', file, filename);
+    formData.append('durationMs', String(Math.round(durationMs)));
+    return this.http.post<ChatMessage>(`${this.baseUrl}/${conversationId}/messages/voice`, formData);
+  }
+
   forwardMessage(
     conversationId: number,
     messageId: number,

@@ -18,6 +18,8 @@ import com.sitapp.backend.dto.ConversationDto;
 import com.sitapp.backend.dto.GroupDetailsDto;
 import com.sitapp.backend.dto.GroupMemberDto;
 import com.sitapp.backend.dto.InviteLinkDto;
+import com.sitapp.backend.dto.MessageDto;
+import com.sitapp.backend.dto.MessageMapper;
 import com.sitapp.backend.dto.UpdateGroupMemberRoleRequest;
 import com.sitapp.backend.model.entity.Conversation;
 import com.sitapp.backend.model.entity.ConversationParticipant;
@@ -45,6 +47,7 @@ public class GroupService {
 	private final UserService userService;
 	private final FileStorageService fileStorageService;
 	private final ConversationService conversationService;
+	private final RealtimeEventPublisher realtimeEventPublisher;
 
 	public GroupService(
 			ConversationRepository conversationRepository,
@@ -54,7 +57,8 @@ public class GroupService {
 			MessageRepository messageRepository,
 			UserService userService,
 			FileStorageService fileStorageService,
-			ConversationService conversationService) {
+			ConversationService conversationService,
+			RealtimeEventPublisher realtimeEventPublisher) {
 		this.conversationRepository = conversationRepository;
 		this.participantRepository = participantRepository;
 		this.groupChatRepository = groupChatRepository;
@@ -63,6 +67,7 @@ public class GroupService {
 		this.userService = userService;
 		this.fileStorageService = fileStorageService;
 		this.conversationService = conversationService;
+		this.realtimeEventPublisher = realtimeEventPublisher;
 	}
 
 	@Transactional
@@ -264,6 +269,12 @@ public class GroupService {
 		message = messageRepository.save(message);
 		conversation.setLastMessageAt(message.getSentAt() == null ? Instant.now() : message.getSentAt());
 		conversationRepository.save(conversation);
+
+		MessageDto dto = MessageMapper.toDto(message, null, List.of(), false, null);
+		realtimeEventPublisher.publishMessage(dto);
+		for (ConversationParticipant participant : participantRepository.findByConversationId(conversation.getId())) {
+			realtimeEventPublisher.publishConversationUpdated(participant.getUser().getId(), conversation.getId());
+		}
 	}
 
 	private GroupChat requireGroup(Long groupId) {

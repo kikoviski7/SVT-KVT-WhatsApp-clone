@@ -14,6 +14,7 @@ import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.sitapp.backend.dto.ForwardMessageRequest;
@@ -50,6 +51,8 @@ public class MessageService {
 	private final MessageDeliveryRepository messageDeliveryRepository;
 	private final MessageReactionRepository messageReactionRepository;
 	private final StarredMessageRepository starredMessageRepository;
+	private final MediaServiceClient mediaServiceClient;
+	private final RealtimeEventPublisher realtimeEventPublisher;
 
 	public MessageService(
 			MessageRepository messageRepository,
@@ -57,13 +60,17 @@ public class MessageService {
 			ConversationParticipantRepository participantRepository,
 			MessageDeliveryRepository messageDeliveryRepository,
 			MessageReactionRepository messageReactionRepository,
-			StarredMessageRepository starredMessageRepository) {
+			StarredMessageRepository starredMessageRepository,
+			MediaServiceClient mediaServiceClient,
+			RealtimeEventPublisher realtimeEventPublisher) {
 		this.messageRepository = messageRepository;
 		this.conversationRepository = conversationRepository;
 		this.participantRepository = participantRepository;
 		this.messageDeliveryRepository = messageDeliveryRepository;
 		this.messageReactionRepository = messageReactionRepository;
 		this.starredMessageRepository = starredMessageRepository;
+		this.mediaServiceClient = mediaServiceClient;
+		this.realtimeEventPublisher = realtimeEventPublisher;
 	}
 
 	@Transactional
@@ -112,7 +119,36 @@ public class MessageService {
 
 		message = messageRepository.save(message);
 		notifyParticipants(conversation, message, currentUser.getId());
-		return MessageMapper.toDto(message, DeliveryStatus.SENT, List.of(), false);
+		MessageDto dto = toDtos(List.of(message), currentUser.getId()).getFirst();
+		broadcast(dto, conversation.getId());
+		return dto;
+	}
+
+	@Transactional
+	public MessageDto sendVoiceMessage(
+			User currentUser,
+			Long conversationId,
+			MultipartFile file,
+			Integer durationMs) {
+		ConversationParticipant senderParticipant = requireParticipant(conversationId, currentUser.getId());
+		Conversation conversation = senderParticipant.getConversation();
+
+		MediaServiceClient.VoiceStored stored = mediaServiceClient.uploadVoice(file);
+
+		Message message = new Message();
+		message.setConversation(conversation);
+		message.setSender(currentUser);
+		message.setType(MessageType.VOICE);
+		message.setContent(null);
+		message.setVoiceMediaId(stored.id());
+		message.setVoiceContentType(stored.contentType());
+		message.setVoiceDurationMs(durationMs == null || durationMs < 0 ? null : durationMs);
+
+		message = messageRepository.save(message);
+		notifyParticipants(conversation, message, currentUser.getId());
+		MessageDto dto = toDtos(List.of(message), currentUser.getId()).getFirst();
+		broadcast(dto, conversation.getId());
+		return dto;
 	}
 
 	@Transactional
@@ -133,11 +169,16 @@ public class MessageService {
 		forwarded.setSender(currentUser);
 		forwarded.setType(source.getType() == null ? MessageType.TEXT : source.getType());
 		forwarded.setContent(source.getContent());
+		forwarded.setVoiceMediaId(source.getVoiceMediaId());
+		forwarded.setVoiceContentType(source.getVoiceContentType());
+		forwarded.setVoiceDurationMs(source.getVoiceDurationMs());
 		forwarded.setForwardedFrom(source);
 		forwarded = messageRepository.save(forwarded);
 
 		notifyParticipants(target, forwarded, currentUser.getId());
-		return MessageMapper.toDto(forwarded, DeliveryStatus.SENT, List.of(), false);
+		MessageDto dto = toDtos(List.of(forwarded), currentUser.getId()).getFirst();
+		broadcast(dto, target.getId());
+		return dto;
 	}
 
 	@Transactional
@@ -206,6 +247,13 @@ public class MessageService {
 		return toDtos(List.of(message), currentUser.getId()).getFirst();
 	}
 
+	private void broadcast(MessageDto dto, Long conversationId) {
+		realtimeEventPublisher.publishMessage(dto);
+		for (ConversationParticipant participant : participantRepository.findByConversationId(conversationId)) {
+			realtimeEventPublisher.publishConversationUpdated(participant.getUser().getId(), conversationId);
+		}
+	}
+
 	private void notifyParticipants(Conversation conversation, Message message, Long senderId) {
 		Instant sentAt = message.getSentAt();
 		conversation.setLastMessageAt(sentAt);
@@ -239,11 +287,15 @@ public class MessageService {
 					if (message.getSender() != null && message.getSender().getId().equals(currentUserId)) {
 						status = statusByMessageId.getOrDefault(message.getId(), DeliveryStatus.SENT);
 					}
+					String voiceUrl = message.getVoiceMediaId() == null
+							? null
+							: mediaServiceClient.voiceUrl(message.getVoiceMediaId());
 					return MessageMapper.toDto(
 							message,
 							status,
 							reactionsByMessageId.getOrDefault(message.getId(), List.of()),
-							starredIds.contains(message.getId()));
+							starredIds.contains(message.getId()),
+							voiceUrl);
 				})
 				.toList();
 	}

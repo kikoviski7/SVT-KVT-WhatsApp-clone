@@ -7,6 +7,7 @@ import { Conversation } from '../../core/models';
 import { ConversationApiService } from '../../core/conversation-api.service';
 import { mediaUrl } from '../../core/media-url';
 import { POLL_INTERVAL_MS } from '../../core/polling';
+import { RealtimeService } from '../../core/realtime.service';
 import { SessionService } from '../../core/session.service';
 
 @Component({
@@ -20,6 +21,7 @@ export class ChatListComponent implements OnInit {
   private readonly session = inject(SessionService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly realtime = inject(RealtimeService);
 
   readonly conversations = signal<Conversation[]>([]);
   readonly error = signal<string | null>(null);
@@ -31,7 +33,12 @@ export class ChatListComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadConversations(false);
-    interval(POLL_INTERVAL_MS)
+    this.realtime.watchConversationUpdates()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.loadConversations(true));
+
+    // Fallback while WebSocket reconnects
+    interval(POLL_INTERVAL_MS * 5)
       .pipe(
         filter(() => typeof document === 'undefined' || document.visibilityState === 'visible'),
         takeUntilDestroyed(this.destroyRef)
@@ -40,6 +47,7 @@ export class ChatListComponent implements OnInit {
   }
 
   logout(): void {
+    this.realtime.disconnect();
     this.session.clearSession();
     void this.router.navigate(['/login']);
   }
