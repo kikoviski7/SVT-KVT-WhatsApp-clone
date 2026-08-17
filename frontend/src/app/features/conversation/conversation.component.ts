@@ -1,9 +1,12 @@
-import { AfterViewChecked, Component, ElementRef, OnInit, ViewChild, inject, signal } from '@angular/core';
+import { AfterViewChecked, Component, DestroyRef, ElementRef, OnInit, ViewChild, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { filter, interval } from 'rxjs';
 import { ChatMessage, Conversation } from '../../core/models';
 import { ConversationApiService } from '../../core/conversation-api.service';
 import { mediaUrl } from '../../core/media-url';
+import { POLL_INTERVAL_MS } from '../../core/polling';
 import { SessionService } from '../../core/session.service';
 
 @Component({
@@ -18,6 +21,7 @@ export class ConversationComponent implements OnInit, AfterViewChecked {
   private readonly route = inject(ActivatedRoute);
   private readonly conversationApi = inject(ConversationApiService);
   private readonly session = inject(SessionService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly conversation = signal<Conversation | null>(null);
   readonly messages = signal<ChatMessage[]>([]);
@@ -49,7 +53,7 @@ export class ConversationComponent implements OnInit, AfterViewChecked {
     this.conversationApi.getById(this.conversationId).subscribe({
       next: (conversation) => {
         this.conversation.set(conversation);
-        this.reloadMessages();
+        this.reloadMessages(true);
       },
       error: (err) => this.error.set(err?.error?.detail || err?.error?.message || 'Failed to load chat.')
     });
@@ -59,6 +63,21 @@ export class ConversationComponent implements OnInit, AfterViewChecked {
         this.otherChats.set(chats.filter((c) => c.id !== this.conversationId));
       }
     });
+
+    interval(POLL_INTERVAL_MS)
+      .pipe(
+        filter(() => typeof document === 'undefined' || document.visibilityState === 'visible'),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe(() => {
+        if (this.messageQuery.trim()) {
+          return;
+        }
+        this.reloadMessages(false, true);
+        this.conversationApi.getById(this.conversationId).subscribe({
+          next: (conversation) => this.conversation.set(conversation)
+        });
+      });
   }
 
   ngAfterViewChecked(): void {
@@ -123,6 +142,9 @@ export class ConversationComponent implements OnInit, AfterViewChecked {
   }
 
   chatTitle(chat: Conversation): string {
+    if (chat.type === 'GROUP') {
+      return chat.groupName || `Group #${chat.id}`;
+    }
     const other = chat.otherParticipant;
     return other ? `${other.firstName} ${other.lastName}` : `Chat #${chat.id}`;
   }
@@ -215,14 +237,34 @@ export class ConversationComponent implements OnInit, AfterViewChecked {
     this.messages.update((list) => list.map((m) => (m.id === updated.id ? updated : m)));
   }
 
-  private reloadMessages(stickToBottom = true): void {
+  private reloadMessages(stickToBottom = true, fromPoll = false): void {
     this.conversationApi.listMessages(this.conversationId, this.messageQuery).subscribe({
       next: (messages) => {
+        const previous = this.messages();
+        const lastPrevId = previous.length ? previous[previous.length - 1].id : null;
+        const lastNextId = messages.length ? messages[messages.length - 1].id : null;
+        const grew = messages.length > previous.length || lastPrevId !== lastNextId;
+
         this.messages.set(messages);
-        this.shouldStickToBottom = stickToBottom && !this.messageQuery.trim();
+        const shouldStick =
+          (stickToBottom && !this.messageQuery.trim()) ||
+          (fromPoll && grew && !this.messageQuery.trim() && this.isNearBottom());
+        this.shouldStickToBottom = shouldStick;
       },
-      error: (err) => this.error.set(err?.error?.detail || err?.error?.message || 'Failed to load messages.')
+      error: (err) => {
+        if (!fromPoll) {
+          this.error.set(err?.error?.detail || err?.error?.message || 'Failed to load messages.');
+        }
+      }
     });
+  }
+
+  private isNearBottom(): boolean {
+    const el = this.scrollArea?.nativeElement;
+    if (!el) {
+      return true;
+    }
+    return el.scrollHeight - el.scrollTop - el.clientHeight < 80;
   }
 
   private scrollToBottom(): void {

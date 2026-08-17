@@ -1,9 +1,12 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { filter, interval } from 'rxjs';
 import { Conversation } from '../../core/models';
 import { ConversationApiService } from '../../core/conversation-api.service';
 import { mediaUrl } from '../../core/media-url';
+import { POLL_INTERVAL_MS } from '../../core/polling';
 import { SessionService } from '../../core/session.service';
 
 @Component({
@@ -16,6 +19,7 @@ export class ChatListComponent implements OnInit {
   private readonly conversationApi = inject(ConversationApiService);
   private readonly session = inject(SessionService);
   private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly conversations = signal<Conversation[]>([]);
   readonly error = signal<string | null>(null);
@@ -26,7 +30,13 @@ export class ChatListComponent implements OnInit {
   activeTo = '';
 
   ngOnInit(): void {
-    this.loadConversations();
+    this.loadConversations(false);
+    interval(POLL_INTERVAL_MS)
+      .pipe(
+        filter(() => typeof document === 'undefined' || document.visibilityState === 'visible'),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe(() => this.loadConversations(true));
   }
 
   logout(): void {
@@ -35,13 +45,13 @@ export class ChatListComponent implements OnInit {
   }
 
   applyFilters(): void {
-    this.loadConversations();
+    this.loadConversations(false);
   }
 
   clearFilters(): void {
     this.activeFrom = '';
     this.activeTo = '';
-    this.loadConversations();
+    this.loadConversations(false);
   }
 
   openConversation(conversation: Conversation): void {
@@ -87,9 +97,11 @@ export class ChatListComponent implements OnInit {
       : date.toLocaleDateString([], { day: '2-digit', month: '2-digit' });
   }
 
-  private loadConversations(): void {
-    this.loading.set(true);
-    this.error.set(null);
+  private loadConversations(silent: boolean): void {
+    if (!silent) {
+      this.loading.set(true);
+      this.error.set(null);
+    }
     this.conversationApi
       .list({
         activeFrom: this.activeFrom ? `${this.activeFrom}T00:00:00Z` : null,
@@ -102,7 +114,9 @@ export class ChatListComponent implements OnInit {
         },
         error: (err) => {
           this.loading.set(false);
-          this.error.set(err?.error?.detail || err?.error?.message || 'Could not load chats.');
+          if (!silent) {
+            this.error.set(err?.error?.detail || err?.error?.message || 'Could not load chats.');
+          }
         }
       });
   }
