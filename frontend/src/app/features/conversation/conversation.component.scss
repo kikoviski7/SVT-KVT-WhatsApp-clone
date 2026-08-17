@@ -141,6 +141,11 @@
   box-shadow: 0 1px 0.5px rgba(0, 0, 0, 0.08);
 }
 
+.bubble--mine {
+  align-self: flex-end;
+  background: var(--wa-outgoing);
+}
+
 .bubble--system {
   align-self: center;
   background: rgba(255, 255, 255, 0.7);
